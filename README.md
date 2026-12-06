@@ -20,21 +20,22 @@
 ### 1. 安装插件到 DeepSeek Harness
 
 ```bash
-# 安装到桌面端（DeepSeek Harness.app）
-dsh plugin --profile desktop add link:/path/to/dsh-y2k-themes
-
-# 安装到 Web UI（dsh web）
-dsh plugin --profile web add link:/path/to/dsh-y2k-themes
+# 从 GitHub 直接克隆并链接安装（支持 Desktop 与 Web UI）
+git clone https://github.com/hellokaton/dsh-y2k-themes.git
+dsh plugin --profile desktop add link:"$(pwd)/dsh-y2k-themes"
+dsh plugin --profile web add link:"$(pwd)/dsh-y2k-themes"
 ```
 
 ### 2. （可选）本机拉取经典 QQ2008 头像与等级图标
 
 ```bash
-cd /path/to/dsh-y2k-themes
+cd dsh-y2k-themes
 npm run hydrate
 ```
 
 素材按 `scripts/assets.lock.json` 锁定 commit 校验 SHA-256 后缓存在 `~/.cache/y2k-agent-themes/upstream`，重启 DeepSeek Harness 或刷新 `dsh web` 即自动升级为经典位图。
+
+> 相关项目：[hellokaton/y2k-agent-themes](https://github.com/hellokaton/y2k-agent-themes)（同系列 9 套 Y2K 皮肤，含 T3 Code、Codex Desktop 与官网实时体验 [y2k-agent-themes.hellokaton.me](https://y2k-agent-themes.hellokaton.me)）。
 
 ### 3. 卸载
 
