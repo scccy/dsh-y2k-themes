@@ -1,0 +1,13 @@
+{
+  "id": "dsh-y2k-themes",
+  "version": "0.1.0",
+  "main": "lib/index.js",
+  "description": "9 retro 2006-2010 QQ / QZone / QQ Farm / QQ Pet skins (light + dark) for DeepSeek Harness.",
+  "engines": {
+    "dsh": ">=0.2.0"
+  },
+  "contributes": {
+    "tools": [],
+    "skills": []
+  }
+}

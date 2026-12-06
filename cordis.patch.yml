@@ -1,0 +1,4 @@
+# dsh-y2k-themes Cordis bundle patch
+- insert:
+    - id: dsh-y2k-themes
+      name: 'dsh-y2k-themes'
