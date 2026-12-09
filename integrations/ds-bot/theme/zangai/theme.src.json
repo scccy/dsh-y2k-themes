@@ -1,0 +1,30 @@
+{
+  "id": "zangai",
+  "label": "葬爱粉",
+  "decor": true,
+  "assets": {
+    "chief": "../../avatars/zangai/chief.png",
+    "bot": "../../avatars/zangai/bot.png",
+    "group": "../../avatars/zangai/group.png"
+  },
+  "light": {
+    "bg": "#fffafd",
+    "sidebar": "#f9e8f3",
+    "bubble": "#fffafd",
+    "card": "#fffafd",
+    "text": "#2b1233",
+    "user": "#f7c9e4",
+    "userText": "#4a0e3a",
+    "accent": "#c4147a"
+  },
+  "dark": {
+    "bg": "#100b14",
+    "sidebar": "#180f1f",
+    "bubble": "#1d1226",
+    "card": "#1d1226",
+    "text": "#efe2f5",
+    "user": "#4b1544",
+    "userText": "#ffd9ee",
+    "accent": "#ff2e93"
+  }
+}

@@ -1,0 +1,579 @@
+/* QQ 2006 · DS Bot desktop theme
+ *
+ * Declarative skin only: colors, gradients, borders, shadows, corner radii and the UI
+ * font. Nothing here moves, hides, re-stacks or re-binds an element, so scrolling,
+ * selection, keyboard focus, menus, dialogs, approvals and the macOS traffic lights keep
+ * working exactly as DS Bot ships them.
+ *
+ * Every selector here exists only while this theme is selected: DS Bot writes the theme's
+ * `css` into its own <style data-ds-bot="theme"> element and regenerates that text on every
+ * theme change, so picking another theme (or Restore default appearance) removes it whole.
+ *
+ * The CSS is sanitized before it is mounted (DS Bot's theme-css.js): a declaration that
+ * could load a file is dropped. Keep decorations to gradients, solid colors and shadows —
+ * no url(), no @import, no image-set(). 64 KB limit.
+ *
+ * Light mode is the default block; every dark block is scoped to
+ * `html body[data-ds-dark-theme]`. Tokens live under `html body` so they outrank DS Bot's
+ * base sheet `body{...}` rules without !important.
+ */
+
+/* ---------------------------------------------------------------- tokens, light ---- */
+html body {
+  /* QQ 2006 palette (see ../../../src/palettes.js, MIT, same project) */
+  --qq-frame: #4f9ae8;
+  --qq-frame-deep: #154692;
+  --qq-line: #a9cdf0;
+  --qq-line-strong: #7fb2ea;
+  --qq-muted: #4a6480;
+  --qq-gold-1: #ffeaa8;
+  --qq-gold-2: #ffd45e;
+  --qq-gold-line: #e59a1a;
+  --qq-gold-ink: #3a2600;
+  --qq-ring-in: #ffffff;
+  --qq-r: calc(6px * var(--bt-r, 1));
+
+  /* Shape the host tokens the theme's eight colors do not cover. */
+  --bt-font: Tahoma, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+  --bt-line: #cfe4f7;
+  --bt-line-2: #a9cdf0;
+  --bt-hover: #dcefff;
+  --bt-active: #ffe9ad;
+  --bt-tag-bg: #dceeff;
+  --bt-tag-ink: #356faf;
+  --bt-glass-bg: #ffffff;
+  --bt-glass-rim: rgba(79, 154, 232, 0.45);
+  --bt-glass-shadow: 0 2px 10px rgba(21, 70, 146, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --bt-card-shadow: inset 0 0 0 1px #cfe4f7, 0 1px 2px rgba(21, 70, 146, 0.08);
+  --bt-dialog-shadow: 0 10px 40px rgba(21, 70, 146, 0.28), 0 2px 8px rgba(21, 70, 146, 0.16);
+  --bt-btn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(21, 70, 146, 0.18);
+}
+
+html body[data-ds-dark-theme] {
+  --qq-frame: #2a4570;
+  --qq-frame-deep: #5b9ae0;
+  --qq-line: #24395c;
+  --qq-line-strong: #3a62a8;
+  --qq-muted: #9fb3cf;
+  --qq-gold-1: #2a5da8;
+  --qq-gold-2: #1d4f8f;
+  --qq-gold-line: #5b9ae0;
+  --qq-gold-ink: #eef6ff;
+  --qq-ring-in: #0b1626;
+
+  --bt-line: #22375a;
+  --bt-line-2: #2f4a74;
+  --bt-hover: #1b2c48;
+  --bt-active: #2a4a76;
+  --bt-tag-bg: #1d3a63;
+  --bt-tag-ink: #a9c9ef;
+  --bt-glass-bg: #12203a;
+  --bt-glass-rim: rgba(91, 154, 224, 0.4);
+  --bt-glass-shadow: 0 6px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(140, 200, 255, 0.12);
+  --bt-card-shadow: inset 0 0 0 1px #24395c, 0 1px 2px rgba(0, 0, 0, 0.35);
+  --bt-dialog-shadow: 0 18px 60px rgba(0, 0, 0, 0.65), 0 2px 10px rgba(0, 0, 0, 0.45);
+  --bt-btn-shadow: inset 0 1px 0 rgba(140, 200, 255, 0.14), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* ------------------------------------------------------------ window & sidebar ---- */
+/* A pale blue wash behind the transcript; the bottom stays clear so long chats read on
+ * the plain canvas color. */
+html body .dsb-main {
+  background-image: linear-gradient(180deg, rgba(201, 228, 255, 0.5), rgba(247, 251, 255, 0) 240px);
+}
+
+html body[data-ds-dark-theme] .dsb-main {
+  background-image: linear-gradient(180deg, rgba(20, 45, 85, 0.7), rgba(14, 22, 38, 0) 240px);
+}
+
+/* Sidebar: a title-bar tint across the 52px macOS drag band (the native traffic lights
+ * paint above the web contents), then the QQ side panel color. Backgrounds only — the
+ * drag region and its hit testing are untouched. */
+/* Bot Team mode mounts its sidebar as a portal: `.bt-leftcol > .bt-side`, not `.dsb-side`.
+ * Both surfaces get the same paint. The rule is skipped while the user's own background
+ * picture is on (`data-bt-bg`), so that picture still reaches the pane.
+ *
+ * Window material (app/src/material.css) repaints the sidebar with
+ * `background: transparent !important`; a background-image with !important is the one
+ * paint it does not clear, so the QQ panel color stays visible either way. The material
+ * rule counts four attribute-level selectors, so the portal rule carries `[data-left]`
+ * (true whenever the column is docked or railed) plus the drawer guard to reach five and
+ * win the !important cascade. This only changes pixels: the drag band, hit testing and
+ * scrolling are untouched. */
+html body:not([data-bt-bg]) .dsb-side:not([data-left=drawer]),
+html body:not([data-bt-bg]) .bt-leftcol[data-left]:not([data-left=drawer]) {
+  background-color: var(--bt-sidebar);
+  background-image:
+    linear-gradient(180deg, #c9e3fb 0, #e8f4ff 51px, rgba(232, 244, 255, 0) 52px),
+    linear-gradient(180deg, #ffffff 0, rgba(255, 255, 255, 0) 140px),
+    linear-gradient(180deg, #f2f9ff, #f4faff) !important;
+  border-right: 1px solid var(--qq-frame);
+}
+
+html body:not([data-bt-bg])[data-ds-dark-theme] .dsb-side:not([data-left=drawer]),
+html body:not([data-bt-bg])[data-ds-dark-theme] .bt-leftcol[data-left]:not([data-left=drawer]) {
+  background-image:
+    linear-gradient(180deg, #0b2347 0, #10305a 51px, rgba(16, 48, 90, 0) 52px),
+    linear-gradient(180deg, #14305a 0, rgba(20, 48, 90, 0) 140px),
+    linear-gradient(180deg, #0c1830, #0c1830) !important;
+}
+
+/* Classic Agent keeps its higher-specificity surface rule; restate the QQ paint there. */
+html body:not([data-bt-bg]) .dsb-frame[data-surface=agent] .dsb-side {
+  background-color: var(--bt-sidebar);
+  background-image:
+    linear-gradient(180deg, #c9e3fb 0, #e8f4ff 51px, rgba(232, 244, 255, 0) 52px),
+    linear-gradient(180deg, #ffffff 0, rgba(255, 255, 255, 0) 140px),
+    linear-gradient(180deg, #f2f9ff, #f4faff) !important;
+  border-right: 1px solid var(--qq-frame);
+}
+
+html body:not([data-bt-bg])[data-ds-dark-theme] .dsb-frame[data-surface=agent] .dsb-side {
+  background-image:
+    linear-gradient(180deg, #0b2347 0, #10305a 51px, rgba(16, 48, 90, 0) 52px),
+    linear-gradient(180deg, #14305a 0, rgba(20, 48, 90, 0) 140px),
+    linear-gradient(180deg, #0c1830, #0c1830) !important;
+}
+
+html body :is(.dsb-side-foot, .bt-leftcol-foot) {
+  border-top: 1px solid var(--bt-line);
+}
+
+html body .bt-side-top .bt-round {
+  border-radius: calc(4px * var(--bt-r, 1));
+  color: var(--bt-tag-ink);
+}
+
+html body .bt-side-top .bt-round:hover {
+  background: #d9ecff;
+  color: #0b3f77;
+}
+
+html body[data-ds-dark-theme] .bt-side-top .bt-round:hover {
+  background: #1b3459;
+  color: #bfe0ff;
+}
+
+/* --------------------------------------------------------- conversation rows ---- */
+html body :is(.dsb-side, .bt-leftcol) .bt-row,
+html body :is(.dsb-side, .bt-leftcol) .bt-tile {
+  border-radius: calc(4px * var(--bt-r, 1));
+  color: var(--bt-ink);
+}
+
+html body :is(.dsb-side, .bt-leftcol) .bt-row:hover,
+html body :is(.dsb-side, .bt-leftcol) .bt-tile:hover {
+  background: #dcefff;
+  box-shadow: inset 0 0 0 1px #b9d9f5;
+}
+
+html body :is(.dsb-side, .bt-leftcol) .bt-row[aria-current=page],
+html body :is(.dsb-side, .bt-leftcol) .bt-tile[aria-current=page] {
+  background: linear-gradient(180deg, var(--qq-gold-1), var(--qq-gold-2));
+  box-shadow: inset 0 0 0 1px var(--qq-gold-line), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  color: var(--qq-gold-ink);
+}
+
+html body[data-ds-dark-theme] :is(.dsb-side, .bt-leftcol) .bt-row:hover,
+html body[data-ds-dark-theme] :is(.dsb-side, .bt-leftcol) .bt-tile:hover {
+  background: #1b3459;
+  box-shadow: inset 0 0 0 1px #2f4a74;
+}
+
+html body :is(.dsb-side, .bt-leftcol) .bt-row-title {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+html body :is(.dsb-side, .bt-leftcol) .bt-row-preview {
+  color: var(--qq-muted);
+}
+
+html body :is(.dsb-side, .bt-leftcol) .bt-row-preview-wait {
+  color: var(--bt-warn);
+}
+
+html body :is(.dsb-side, .bt-leftcol) .bt-row[aria-current=page] .bt-row-title,
+html body :is(.dsb-side, .bt-leftcol) .bt-row[aria-current=page] .bt-row-preview,
+html body :is(.dsb-side, .bt-leftcol) .bt-row[aria-current=page] .bt-row-preview-wait {
+  color: var(--qq-gold-ink);
+}
+
+html body :is(.dsb-side, .bt-leftcol) .bt-unread,
+html body :is(.dsb-side, .bt-leftcol) .bt-dot {
+  box-shadow: 0 0 0 1px var(--qq-ring-in);
+}
+
+html body :is(.dsb-side, .bt-leftcol) .bt-sec-head {
+  color: #2c4a6e;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  border-radius: calc(3px * var(--bt-r, 1));
+}
+
+html body[data-ds-dark-theme] :is(.dsb-side, .bt-leftcol) .bt-sec-head {
+  color: #a8c2e0;
+}
+
+html body :is(.dsb-side, .bt-leftcol) .bt-sec-head-wrap:hover .bt-sec-head {
+  background: #dcefff;
+  color: #0b3f77;
+}
+
+html body[data-ds-dark-theme] :is(.dsb-side, .bt-leftcol) .bt-sec-head-wrap:hover .bt-sec-head {
+  background: #1b3459;
+  color: #bfe0ff;
+}
+
+/* ---------------------------------------------------------------- avatar frames ---- */
+/* QQ avatars were square with a 1px colored frame over a white inner edge. */
+/* BotAvatar nests a mark inside a mark: frame only the outer one, and leave the seats of
+   a group cluster unframed so a cluster keeps a single clean edge. */
+html body :is(.dsb-side .bt-row, .dsb-side .bt-tile, .bt-leftcol .bt-row, .bt-leftcol .bt-tile, .bt-head .bt-pill, .bt-msg-line, .bt-group-msg) .bt-mark:not(.bt-mark .bt-mark, .bt-cluster .bt-mark) {
+  border-radius: calc(4px * var(--bt-r, 1));
+  box-shadow: 0 0 0 1px var(--qq-line-strong), 0 0 0 2px var(--qq-ring-in), 0 1px 2px rgba(21, 70, 146, 0.18);
+}
+
+html body :is(.dsb-side .bt-row, .dsb-side .bt-tile, .bt-leftcol .bt-row, .bt-leftcol .bt-tile, .bt-head .bt-pill, .bt-msg-line, .bt-group-msg) .bt-mark-img {
+  border-radius: calc(3px * var(--bt-r, 1));
+  box-shadow: none;
+}
+
+html body :is(.dsb-side .bt-row, .dsb-side .bt-tile, .bt-leftcol .bt-row, .bt-leftcol .bt-tile, .bt-msg-line, .bt-group-msg) > .bt-cluster,
+html body .bt-group-msg .bt-lead > .bt-cluster {
+  border-radius: calc(5px * var(--bt-r, 1));
+  box-shadow: 0 0 0 1px var(--qq-line-strong), 0 0 0 2px var(--qq-ring-in), 0 1px 2px rgba(21, 70, 146, 0.18);
+}
+
+html body :is(.dsb-side, .bt-leftcol) .bt-row[aria-current=page] > .bt-mark,
+html body :is(.dsb-side, .bt-leftcol) .bt-row[aria-current=page] > .bt-cluster {
+  box-shadow: 0 0 0 1px var(--qq-gold-line), 0 0 0 2px var(--qq-ring-in), 0 1px 2px rgba(21, 70, 146, 0.22);
+}
+
+html body :is(.dsb-side, .bt-leftcol) .bt-agent-ava {
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 0 1px var(--qq-line-strong), 0 0 0 2px var(--qq-ring-in);
+}
+
+/* ------------------------------------------------------------- chat title bar ---- */
+/* The floating conversation pill, dressed as the QQ 2006 window title bar. */
+html body .dsb-head .bt-pill {
+  height: 40px;
+  color: #ffffff;
+  border: 1px solid var(--qq-frame-deep);
+  border-radius: var(--qq-r);
+  background: linear-gradient(180deg, #5f9fd8 0, #4a94d4 2px, #1e6fc0 3px, #135f9f 9px, #1a6dbb 45%, #2278c6 75%, #2f86d2 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 6px rgba(21, 70, 146, 0.28);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-shadow: 0 1px 0 rgba(8, 38, 74, 0.55);
+}
+
+html body .dsb-head .bt-pill:hover {
+  background: linear-gradient(180deg, #6aa8de 0, #529ad8 2px, #2478c8 3px, #1765a8 9px, #1e74c2 45%, #2680cc 75%, #338cd6 100%);
+}
+
+html body .dsb-head .bt-pill:active {
+  background: linear-gradient(180deg, #4f8fc8 0, #418ac8 3px, #1765b2 9px, #135c9f 45%, #1968ad 100%);
+}
+
+html body .dsb-head .bt-pill .bt-pill-name {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+html body .dsb-head .bt-pill :is(.bt-pill-mem-in, .bt-pill-count),
+html body .dsb-head .bt-pill .bt-pill-go {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+html body .dsb-head .bt-pill .bt-pill-mem-ico {
+  color: #ffffff;
+}
+
+html body .dsb-head .bt-pill .bt-pill-mem-in::before {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+html body .dsb-head .bt-pill:hover .bt-pill-go {
+  color: #ffffff;
+}
+
+html body[data-ds-dark-theme] .dsb-head .bt-pill {
+  border-color: #2a4570;
+  background: linear-gradient(180deg, #16386a 0, #123a6b 3px, #0d2a52 9px, #10305a 45%, #143a6b 75%, #17507f 100%);
+  box-shadow: inset 0 1px 0 rgba(140, 200, 255, 0.16), 0 2px 8px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+html body[data-ds-dark-theme] .dsb-head .bt-pill:hover {
+  background: linear-gradient(180deg, #1a3f74 0, #164076 3px, #11305c 9px, #143869 45%, #184276 75%, #1b5a8c 100%);
+}
+
+html body .dsb-head .bt-head-search {
+  border: 1px solid var(--qq-line);
+  border-radius: var(--qq-r);
+  background: #ffffff;
+  color: var(--bt-tag-ink);
+  box-shadow: 0 1px 2px rgba(21, 70, 146, 0.12);
+}
+
+html body .dsb-head .bt-head-search:hover {
+  background: #e2f1ff;
+  color: #0b3f77;
+}
+
+html body[data-ds-dark-theme] .dsb-head .bt-head-search {
+  background: #12203a;
+  color: #a9c9ef;
+}
+
+/* ---------------------------------------------------------------- transcript ---- */
+html body .bt-time-sep {
+  width: max-content;
+  height: auto;
+  margin: 14px auto 8px;
+  padding: 2px 10px;
+  font-size: 11px;
+  color: var(--qq-muted);
+  border: 1px solid var(--bt-line);
+  border-radius: calc(3px * var(--bt-r, 1));
+  background: #e8f3ff;
+}
+
+html body[data-ds-dark-theme] .bt-time-sep {
+  background: #12233f;
+}
+
+html body .bt-group-name {
+  font-weight: 600;
+}
+
+html body .bt-to-bottom {
+  border-radius: calc(6px * var(--bt-r, 1));
+  background: #f4faff;
+  box-shadow: inset 0 0 0 1px var(--qq-line-strong), 0 2px 6px rgba(21, 70, 146, 0.2);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html body[data-ds-dark-theme] .bt-to-bottom {
+  background: #12233f;
+}
+
+/* Incoming / group replies: QQ's white message paper with a blue hairline. */
+html body .bt-bubble {
+  color: var(--bt-ink);
+  border: 1px solid var(--qq-line);
+  border-radius: var(--qq-r);
+  background: #ffffff;
+  box-shadow: inset 0 1px 0 #ffffff, 0 1px 2px rgba(21, 70, 146, 0.07);
+}
+
+/* Own messages: the pale blue reply block of 2006. Dark ink keeps contrast high. */
+html body .bt-ububble {
+  color: #0f2b45;
+  border: 1px solid var(--qq-line-strong);
+  border-radius: var(--qq-r);
+  background: linear-gradient(180deg, #eef8ff, #d9edff);
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+/* DMs draw the reader's own message as `.bt-umsg > .bt-ustack > .bt-ubody` (plain text),
+ * while a group draws `.bt-ububble`. Same block, same ink; the row itself stays unpainted
+ * so its hover actions keep the host background. */
+html body .bt-ubody {
+  color: #0f2b45;
+  border: 1px solid var(--qq-line-strong);
+  border-radius: var(--qq-r);
+  background: linear-gradient(180deg, #eef8ff, #d9edff);
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+html body .bt-ububble .md_markdown a {
+  color: #0b4f95;
+  text-decoration: underline;
+}
+
+html body .bt-ububble .md_markdown .md-copy,
+html body .bt-ububble .md_markdown .md-wrap {
+  background: rgba(255, 255, 255, 0.9);
+  color: #0b4f95;
+}
+
+html body[data-ds-dark-theme] .bt-bubble {
+  color: #dbe6f5;
+  border-color: #2f4a74;
+  background: #16233c;
+  box-shadow: inset 0 1px 0 rgba(140, 200, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+html body[data-ds-dark-theme] .bt-ububble,
+html body[data-ds-dark-theme] .bt-ubody {
+  color: #eaf3ff;
+  border-color: #4a7cb8;
+  background: linear-gradient(180deg, #22436f, #1a3457);
+  box-shadow: inset 0 1px 0 rgba(140, 200, 255, 0.18);
+}
+
+html body[data-ds-dark-theme] .bt-ububble .md_markdown a {
+  color: #bfe0ff;
+}
+
+/* ------------------------------------------------------------------ composer ---- */
+html body .dsb-composer-root {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(226, 241, 255, 0.9));
+}
+
+html body[data-ds-dark-theme] .dsb-composer-root {
+  background: linear-gradient(180deg, rgba(14, 22, 38, 0), rgba(9, 18, 33, 0.9));
+}
+
+/* Square, solid and bordered like the 2006 input well. The base sheet sets the glass card
+ * with !important, so each override carries !important too. */
+html body [data-bt-composer],
+html body .dsb-classic-chat [data-bt-composer] {
+  background: #ffffff !important;
+  border: 1px solid #7f9db9 !important;
+  border-radius: var(--qq-r) !important;
+  box-shadow: inset 0 1px 2px rgba(21, 70, 146, 0.1), 0 1px 0 #ffffff !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html body [data-bt-composer]:hover,
+html body .dsb-classic-chat [data-bt-composer]:hover {
+  border-color: var(--qq-frame) !important;
+}
+
+html body [data-bt-composer]:focus-within,
+html body .dsb-classic-chat [data-bt-composer]:focus-within {
+  border-color: var(--qq-gold-line) !important;
+  box-shadow: 0 0 0 2px rgba(255, 212, 94, 0.5), inset 0 1px 2px rgba(21, 70, 146, 0.08) !important;
+}
+
+html body [data-bt-composer] textarea {
+  caret-color: #1f6fd2;
+}
+
+html body [data-bt-composer] textarea::placeholder {
+  color: #5f7b93;
+}
+
+html body .dsb-send {
+  width: 28px;
+  height: 28px;
+  color: #00558e;
+  border: 1px solid #00558e;
+  border-radius: calc(4px * var(--bt-r, 1));
+  background: linear-gradient(180deg, #ffffff, #9fd4ff);
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+html body .dsb-send:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ffffff, #7cc1ff);
+}
+
+html body .dsb-stop {
+  border: 1px solid #9c2b1e;
+  border-radius: calc(4px * var(--bt-r, 1));
+  background: linear-gradient(180deg, #ffffff, #ffb3ab);
+  color: #8a1f14;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+html body .dsb-continue-btn {
+  border-radius: calc(4px * var(--bt-r, 1));
+}
+
+html body[data-ds-dark-theme] [data-bt-composer],
+html body[data-ds-dark-theme] .dsb-classic-chat [data-bt-composer] {
+  background: #0b1424 !important;
+  border-color: #2a4570 !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+}
+
+html body[data-ds-dark-theme] [data-bt-composer]:hover {
+  border-color: #3a78c4 !important;
+}
+
+html body[data-ds-dark-theme] [data-bt-composer]:focus-within {
+  border-color: #e0a53a !important;
+  box-shadow: 0 0 0 2px rgba(224, 165, 58, 0.35), inset 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+}
+
+html body[data-ds-dark-theme] [data-bt-composer] textarea::placeholder {
+  color: #6f88a8;
+}
+
+html body[data-ds-dark-theme] .dsb-send {
+  color: #bfe0ff;
+  border-color: #3a78c4;
+  background: linear-gradient(180deg, #1b3a63, #12304f);
+  box-shadow: inset 0 1px 0 rgba(140, 200, 255, 0.2);
+}
+
+/* ---------------------------------------------------------- menus & popovers ---- */
+html body .bt-menu,
+html body .dsb-menu {
+  padding: 4px;
+  background: #ffffff;
+  border: 1px solid var(--qq-line-strong);
+  border-radius: calc(3px * var(--bt-r, 1));
+  box-shadow: 0 2px 10px rgba(21, 70, 146, 0.22);
+}
+
+html body .bt-menu button,
+html body .dsb-menu button {
+  border-radius: calc(2px * var(--bt-r, 1));
+}
+
+html body .bt-menu-sep {
+  background: var(--bt-line);
+}
+
+html body[data-ds-dark-theme] .bt-menu,
+html body[data-ds-dark-theme] .dsb-menu {
+  background: #12264a;
+  border-color: #2a4570;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+}
+
+/* ------------------------------------------------------- cards, dialogs, settings ---- */
+/* Surfaces only: approval / permission cards keep their semantic tones (danger, wait,
+ * success) because those colors come from the host variables this theme does not touch. */
+html body .bt-q {
+  border-radius: var(--qq-r);
+  box-shadow: 0 1px 2px rgba(21, 70, 146, 0.08), inset 0 0 0 1px var(--qq-line);
+}
+
+html body .bt-q-submit,
+html body .bt-q-btn {
+  border-radius: calc(4px * var(--bt-r, 1));
+}
+
+html body .bt-q-btn {
+  border: 1px solid var(--bt-line);
+}
+
+html body .dsb-modal-dialog {
+  border: 1px solid var(--qq-frame);
+  border-radius: calc(8px * var(--bt-r, 1));
+}
+
+html body .bt-settings {
+  border: 1px solid var(--qq-frame);
+  border-radius: calc(8px * var(--bt-r, 1));
+}
+
+html body .dsb-lightbox-img {
+  border: 1px solid var(--qq-frame);
+  border-radius: calc(4px * var(--bt-r, 1));
+}
+
+/* Keep focus visible and on-brand everywhere this theme changes a surface. */
+html body :is(.dsb-side .bt-row, .bt-leftcol .bt-row, .bt-menu button, .dsb-send, .dsb-head .bt-pill):focus-visible {
+  outline: 2px solid var(--bt-accent);
+  outline-offset: 1px;
+}

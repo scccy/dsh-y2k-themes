@@ -1,0 +1,27 @@
+CC0 1.0 Universal (CC0 1.0) — Public Domain Dedication
+======================================================
+
+The 16 pixel avatars in this folder (bot/*.png, group/*.png), the preview sheets
+(preview/*.png) and the preview page (preview/index.html), together with the
+generator that draws them (generate.mjs) and the manifest (manifest.json), are
+released by the dsh-y2k-themes contributors under the Creative Commons CC0 1.0
+Universal public domain dedication.
+
+To the extent possible under law, the authors have waived all copyright and
+related or neighboring rights to this material worldwide. You may copy, modify,
+distribute and use it, including commercially, without asking permission and
+without attribution.
+
+Full legal text: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Notes
+-----
+
+- The material is original: it was drawn pixel by pixel in generate.mjs. It
+  contains no image, icon, logo or font from Tencent or from any other product,
+  and nothing was downloaded or traced to make it.
+- The rest of this repository (plugin code, styles) stays under the MIT license
+  in the repository root; this dedication covers the avatar pack only.
+- "No warranty": the material is provided as-is, without any warranty of
+  merchantability, fitness for a particular purpose or non-infringement, and
+  the authors are not liable for any claim arising from its use.

@@ -1,0 +1,566 @@
+/* 葬爱粉 · DS Bot 桌面主题（纯声明式）
+ *
+ * 浅色与深色都从 src/palettes.js 的 qq2008-zangai-pink 改写：粉边、纸纹斜线、金色只读曲目条、
+ * 以及把宿主的 Main Bot 卡片（.bt-tile）做成资料卡。所有装饰都是渐变/边框/阴影/伪元素字符，
+ * 头像用构建时内联的 data: PNG（asset: 占位符），没有远程资产，也没有运行时代码。
+ *
+ * 两条硬约束（verify.mjs 会检查）：
+ *   - 不设 position / z-index / pointer-events / visibility，不动 .dsb-band 拖动区；
+ *   - 除本主题声明过的装饰字符（content）外，不改宿主布局属性；display 只用于资料卡网格，
+ *     且不得出现 display:none。
+ */
+
+/* ------------------------------------------------------------------ tokens ---- */
+html body {
+  /* 葬爱自己的调色板（浅色） */
+  --zz-line: #d58bbb;
+  --zz-line-strong: #c4147a;
+  --zz-frame-deep: #8e1a62;
+  --zz-strip-bg: linear-gradient(180deg, #fdf0f8, #f3d4ea);
+  --zz-strip-line: #d58bbb;
+  --zz-strip-ink: #7a1260;
+  --zz-strip-muted: #6a3d74;
+  --zz-gold-bg: #fff1c9;
+  --zz-gold-line: #a8861d;
+  --zz-gold-ink: #5c4300;
+  --zz-sign: "[寫完 Skill 就忘記妳]";
+  --zz-deco: repeating-linear-gradient(45deg, rgba(196, 20, 122, 0.035) 0 2px, transparent 2px 6px);
+  --zz-paper: #fffafd;
+  --zz-muted: #7d4a8a;
+  --zz-ring-in: rgba(255, 255, 255, 0.72);
+
+  /* 宿主 token 覆盖 */
+  --bt-line: #eed3e6;
+  --bt-line-2: #d58bbb;
+  --bt-hover: #f3d3e8;
+  --bt-active: #ffd0ea;
+  --bt-tag-bg: #f6d2ea;
+  --bt-tag-ink: #7a1260;
+  --bt-glass-bg: #fffafd;
+  --bt-glass-border: #f6d2ea;
+  --bt-glass-rim: #d58bbb;
+  --bt-glass-shadow: 0 6px 20px -8px rgba(122, 18, 96, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --bt-card-shadow: 0 1px 2px rgba(122, 18, 96, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --bt-dialog-shadow: 0 24px 70px -14px rgba(90, 14, 72, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --bt-btn-shadow: 0 1px 2px rgba(122, 18, 96, 0.08);
+  --bt-font: Tahoma, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+
+html body[data-ds-dark-theme] {
+  --zz-line: #6b2654;
+  --zz-line-strong: #ff49a8;
+  --zz-frame-deep: #ff3e9e;
+  --zz-strip-bg: linear-gradient(180deg, #321531, #1d0c1e);
+  --zz-strip-line: #6b2654;
+  --zz-strip-ink: #ffd2ee;
+  --zz-strip-muted: #b393bd;
+  --zz-gold-bg: #2a1a05;
+  --zz-gold-line: #a87b1e;
+  --zz-gold-ink: #ffdb70;
+  --zz-deco: repeating-linear-gradient(45deg, rgba(255, 46, 147, 0.045) 0 2px, transparent 2px 6px);
+  --zz-paper: #100b14;
+  --zz-muted: #b393bd;
+  --zz-ring-in: rgba(16, 11, 20, 0.72);
+
+  --bt-line: #4a1b3d;
+  --bt-line-2: #6b2654;
+  --bt-hover: #2c1433;
+  --bt-active: #4b1544;
+  --bt-tag-bg: #471c3d;
+  --bt-tag-ink: #ffb3dc;
+  --bt-glass-bg: #1d1226;
+  --bt-glass-border: #6b2654;
+  --bt-glass-rim: #6b2654;
+  --bt-glass-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 138, 212, 0.12);
+  --bt-card-shadow: 0 1px 3px rgba(0, 0, 0, 0.3), inset 0 0.5px 0 rgba(255, 138, 212, 0.1);
+  --bt-dialog-shadow: 0 28px 80px -14px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 138, 212, 0.14);
+  --bt-btn-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
+}
+
+/* -------------------------------------------------------------- paper grain ---- */
+/* Chat paper: a diagonal micro-stripe, only while the user has not set a background.
+   Window material (`DS-Bot/app/src/material.css`) repaints both panes with a
+   `background: … !important` shorthand, and a shorthand also resets background-image;
+   the stripe must therefore be `!important` itself and out-rank those selectors
+   (0,3,1 for `.dsb-main`, 0,4,1 for `.bt-leftcol:not([data-left=drawer])`). */
+html body:not([data-bt-bg]) .dsb-frame > .dsb-main {
+  background-image: var(--zz-deco) !important;
+}
+
+html body:not([data-bt-bg]) .bt-leftcol[data-left]:not([data-left=rail]):not([data-left=drawer]) {
+  background-image: var(--zz-deco) !important;
+}
+
+/* One 1px edge. macOS and the Windows titlebar make the host drop it
+   (`html[data-platform=darwin] .bt-leftcol{border-right:none}`, 0,2,1), so `[data-left]`
+   lifts this rule to 0,3,2. Drawers keep the host's edge. */
+html body .bt-leftcol[data-left]:not([data-left=drawer]) {
+  border-right: 1px solid var(--zz-line);
+}
+
+/* Classic-Agent sidebar keeps the same paper and edge. The material rule for
+   `.dsb-side` is 0,3,1; the `[data-surface=agent]` frame makes this 0,4,2. */
+html body:not([data-bt-bg]) .dsb-frame[data-surface=agent] .dsb-side {
+  background-color: var(--bt-sidebar);
+  background-image: var(--zz-deco) !important;
+  border-right: 1px solid var(--zz-line);
+}
+
+/* ------------------------------------------------------- Main Bot profile card ---- */
+/* The host draws the Main Bot as `.bt-tile-wrap > button.bt-tile` (sidebar.js:164). It is
+   the only tile, so it becomes the profile card: the real name and role stay the host's
+   own nodes; the frame, the star row and the signature line are decoration. */
+html body .bt-leftcol .bt-tile-wrap {
+  padding: 8px 0 10px;
+  justify-content: stretch;
+}
+
+html body .bt-leftcol .bt-tile {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  grid-template-rows: 24px 24px auto auto;
+  grid-template-areas: "ava name" "ava chip" "lvl lvl" "sign sign";
+  align-items: center;
+  text-align: left;
+  column-gap: 8px;
+  row-gap: 2px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 9px 7px;
+  border: 1px solid var(--zz-strip-line);
+  border-radius: calc(4px * var(--bt-r, 1));
+  background: var(--zz-strip-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 1px 3px rgba(90, 14, 72, 0.16);
+  color: var(--zz-strip-ink);
+}
+
+html body .bt-leftcol .bt-tile > .bt-mark {
+  grid-area: ava;
+  justify-self: start;
+  align-self: center;
+  width: 48px !important;
+  height: 48px !important;
+  overflow: hidden;
+}
+
+/* The host sizes the inner mark from the avatar's own size; the card fixes the frame
+   at 48px, so both boxes are pinned together. */
+html body .bt-leftcol .bt-tile > .bt-mark > .bt-mark,
+html body :is(.bt-leftcol .bt-row, .dsb-side .bt-row, .bt-head .bt-pill, .bt-msg-line, .bt-group-msg) .bt-mark > .bt-mark {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: inherit;
+}
+
+html body .bt-leftcol .bt-tile > .bt-tile-name {
+  grid-area: name;
+  align-self: end;
+  max-width: 100%;
+  color: inherit;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+html body .bt-leftcol .bt-tile > .bt-chip {
+  grid-area: chip;
+  justify-self: start;
+  max-width: 100%;
+  color: inherit;
+  border-color: var(--zz-strip-line);
+  background: rgba(255, 255, 255, 0.38);
+}
+
+html body[data-ds-dark-theme] .bt-leftcol .bt-tile > .bt-chip {
+  border-color: #ff5eb5;
+  background: rgba(255, 46, 147, 0.14);
+  color: #ffd2ee;
+}
+
+html body .bt-leftcol .bt-tile::before {
+  grid-area: lvl;
+  content: "☾ ✦ ☾ ✦ ☾";
+  margin-top: 3px;
+  color: var(--zz-gold-ink);
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+html body .bt-leftcol .bt-tile::after {
+  grid-area: sign;
+  content: var(--zz-sign);
+  color: var(--zz-strip-muted);
+  font-size: 11px;
+  line-height: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html body .bt-leftcol .bt-tile:hover {
+  background: var(--zz-strip-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 6px rgba(90, 14, 72, 0.22), 0 0 0 1px var(--zz-line-strong);
+}
+
+html body .bt-leftcol .bt-tile[aria-current=page] {
+  background: var(--zz-strip-bg);
+  border-color: var(--zz-line-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 0 0 1px var(--zz-line-strong), 0 2px 8px rgba(255, 46, 147, 0.28);
+}
+
+/* --------------------------------------------------------- conversation rows ---- */
+html body .bt-leftcol .bt-row {
+  border-radius: calc(3px * var(--bt-r, 1));
+}
+
+html body .bt-leftcol .bt-row:hover {
+  background: var(--bt-hover);
+  box-shadow: inset 0 0 0 1px var(--zz-line);
+}
+
+html body .bt-leftcol .bt-row[aria-current=page] {
+  background: linear-gradient(90deg, #ffd0ea, #f0c0f0);
+  box-shadow: inset 0 0 0 1px var(--zz-line-strong);
+  color: #5a0e48;
+}
+
+html body[data-ds-dark-theme] .bt-leftcol .bt-row[aria-current=page] {
+  background: linear-gradient(90deg, #4b1544, #2a1036);
+  color: #ff9bd5;
+}
+
+html body .bt-leftcol .bt-row-name,
+html body .bt-leftcol .bt-tile-name {
+  font-weight: 600;
+}
+
+html body .bt-leftcol .bt-sec-head {
+  border-radius: calc(3px * var(--bt-r, 1));
+  color: var(--zz-strip-ink);
+}
+
+html body .bt-leftcol .bt-sec-head-wrap:hover .bt-sec-head {
+  background: var(--bt-hover);
+}
+
+html body .bt-leftcol .bt-brand {
+  color: var(--zz-strip-ink);
+}
+
+/* -------------------------------------------------------------- avatar frames ---- */
+/* Pink double ring, white inner edge — the 2006 square-avatar frame, in zangai pink. */
+html body :is(.bt-leftcol .bt-row, .bt-leftcol .bt-tile, .dsb-side .bt-row, .dsb-side .bt-tile,
+  .dsb-head .bt-pill, .bt-msg-line, .bt-group-msg) .bt-mark:not(.bt-mark .bt-mark, .bt-cluster .bt-mark) {
+  border-radius: calc(3px * var(--bt-r, 1));
+  box-shadow: 0 0 0 2px var(--zz-line), 0 0 0 3px var(--zz-ring-in), 0 1px 2px rgba(90, 14, 72, 0.18);
+}
+
+html body :is(.bt-leftcol .bt-row, .bt-leftcol .bt-tile, .dsb-side .bt-row, .dsb-side .bt-tile,
+  .dsb-head .bt-pill, .bt-msg-line, .bt-group-msg) .bt-mark-img {
+  border-radius: calc(2px * var(--bt-r, 1));
+  box-shadow: none;
+}
+
+html body :is(.bt-leftcol .bt-row, .bt-leftcol .bt-tile, .dsb-side .bt-row, .dsb-side .bt-tile,
+  .bt-msg-line, .bt-group-msg) > .bt-cluster,
+html body .bt-group-msg .bt-lead > .bt-cluster {
+  border-radius: calc(3px * var(--bt-r, 1));
+  box-shadow: 0 0 0 2px var(--zz-line), 0 0 0 3px var(--zz-ring-in), 0 1px 2px rgba(90, 14, 72, 0.18);
+}
+
+html body .bt-leftcol .bt-row[aria-current=page] > .bt-mark,
+html body .bt-leftcol .bt-row[aria-current=page] > .bt-cluster {
+  box-shadow: 0 0 0 2px var(--zz-line-strong), 0 0 0 3px var(--zz-ring-in);
+}
+
+html body .bt-leftcol .bt-agent-ava,
+html body .dsb-side .bt-agent-ava {
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--zz-line), 0 0 0 3px var(--zz-ring-in);
+}
+
+/* ------------------------------------------------- default avatars (t4 PNGs) ---- */
+/* Only the host's default mark is replaced: an uploaded photo is `.bt-mark-img` inside
+   `[data-shape=image]` and is never touched. A group's default avatar is `.bt-cluster`;
+   a cluster's own seats are hidden, never removed. */
+/* Scoped to the team chrome: the sidebar, the chat column and the title pill. Anything
+   outside them (the avatar editor, settings, dialogs) keeps the host's own marks. */
+html body :is(.bt-leftcol, .dsb-side, .dsb-main, .dsb-head) .bt-mark[data-shape]:not([data-shape=image]) {
+  background-image: url("asset:bot");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* The host draws a shaped mark twice: the flat `<svg>` art, and — once the character first
+   leaves its rest pose — a live `<canvas class="bt-mark-live">` that is appended inside the
+   mark at size × (1 + 2 × MARGIN) and overflows it on every side. Leaving that canvas visible
+   paints the host's own character (in the theme's ink colour) on top of the portrait, so the
+   whole live layer is faded out with the flat art; the element stays in place, it is only
+   transparent. Uploaded photos never get a canvas (`mark.js` passes `canvas: !image`). */
+html body :is(.bt-leftcol, .dsb-side, .dsb-main, .dsb-head) .bt-mark[data-shape]:not([data-shape=image]) > :is(svg, .bt-mark-live) {
+  opacity: 0;
+}
+
+/* The Main Bot's card gets the chief portrait. Outside the tile the only stable marker is
+   the Main-Bot badge, a sibling of the shaped mark inside the outer `.bt-mark`. */
+html body .bt-leftcol .bt-tile .bt-mark[data-shape]:not([data-shape=image]),
+html body .bt-leftcol .bt-row .bt-mark:has(> .bt-badge-main) > .bt-mark[data-shape]:not([data-shape=image]),
+html body .dsb-head .bt-pill .bt-mark:has(> .bt-badge-main) > .bt-mark[data-shape]:not([data-shape=image]) {
+  background-image: url("asset:chief");
+}
+
+/* A room's own picture is a plain `.bt-mark > img` and never a cluster, so a cluster is
+   always the default group mark. Member photos inside it are irrelevant: the seats are
+   hidden, not removed. Scoped to room rows and the group header, not to every cluster. */
+html body :is(.bt-leftcol .bt-row[data-room-id], .dsb-side .bt-row[data-room-id],
+  .bt-leftcol .bt-tile, .bt-group-msg .bt-lead, .dsb-head .bt-pill, .bt-msg-line) > .bt-cluster {
+  background-image: url("asset:group");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+html body :is(.bt-leftcol .bt-row[data-room-id], .dsb-side .bt-row[data-room-id],
+  .bt-leftcol .bt-tile, .bt-group-msg .bt-lead, .dsb-head .bt-pill, .bt-msg-line) > .bt-cluster > * {
+  opacity: 0;
+}
+
+/* An empty group can render a plain shaped mark instead of a cluster; it is the group too. */
+html body .bt-leftcol .bt-row[data-room-id] > .bt-mark[data-shape]:not([data-shape=image]),
+html body .dsb-side .bt-row[data-room-id] > .bt-mark[data-shape]:not([data-shape=image]) {
+  background-image: url("asset:group");
+}
+
+/* ------------------------------------------------------------- chat title bar ---- */
+html body .dsb-head .bt-pill {
+  border: 1px solid var(--zz-frame-deep);
+  border-radius: calc(3px * var(--bt-r, 1));
+  background: linear-gradient(180deg, #e0559f 0%, #b02a7a 48%, #8e1a62 52%, #b0307f 94%, #cc4a98 100%);
+  box-shadow: inset 0 1px 0 #ff9fd2, 0 2px 6px rgba(90, 14, 72, 0.35);
+  color: #ffffff;
+}
+
+html body .dsb-head .bt-pill:hover,
+html body .dsb-head .bt-pill[aria-expanded=true] {
+  border-color: #c4147a;
+  box-shadow: inset 0 1px 0 #ff9fd2, 0 3px 10px rgba(255, 46, 147, 0.32);
+}
+
+html body .dsb-head .bt-pill-name {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+html body .dsb-head .bt-pill-go,
+html body .dsb-head .bt-pill-count,
+html body .dsb-head .bt-pill-mem-ico {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+html body .dsb-head .bt-pill .bt-mark,
+html body .dsb-head .bt-pill .bt-cluster {
+  box-shadow: 0 0 0 1px #ffffff, 0 0 0 2px rgba(255, 255, 255, 0.32);
+}
+
+html body[data-ds-dark-theme] .dsb-head .bt-pill {
+  border-color: #ff3e9e;
+  background: linear-gradient(180deg, #59254c 0%, #34102b 48%, #1e0719 52%, #421537 94%, #7c2965 100%);
+  box-shadow: inset 0 1px 0 #ff8ad4, 0 2px 8px rgba(0, 0, 0, 0.5);
+  color: #ffd6ef;
+}
+
+html body[data-ds-dark-theme] .dsb-head .bt-pill-name {
+  color: #ffd6ef;
+}
+
+/* ---------------------------------------------------------------- transcript ---- */
+html body .bt-time-sep {
+  justify-content: center;
+  width: max-content;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 9px;
+  border: 1px solid var(--zz-line);
+  border-radius: calc(3px * var(--bt-r, 1));
+  background: var(--zz-gold-bg);
+  color: var(--zz-gold-ink);
+  font-size: 11px;
+}
+
+html body .bt-bubble {
+  border: 1px solid var(--zz-line);
+  border-radius: calc(4px * var(--bt-r, 1));
+  background: var(--zz-paper);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 1px 2px rgba(90, 14, 72, 0.07);
+  color: var(--bt-ink);
+}
+
+html body :is(.bt-ububble, .bt-ubody) {
+  border: 1px solid var(--zz-line);
+  border-radius: calc(4px * var(--bt-r, 1));
+  background: linear-gradient(180deg, #ffd0ea, #f0b6da);
+  color: #4a0e3a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+html body :is(.bt-ububble .md_markdown a, .bt-ubody a) {
+  color: #8e1a62;
+  text-decoration: underline;
+}
+
+html body[data-ds-dark-theme] .bt-bubble {
+  border-color: #4a1b3d;
+  background: #1d1226;
+  box-shadow: inset 0 1px 0 rgba(255, 138, 212, 0.08);
+}
+
+html body[data-ds-dark-theme] :is(.bt-ububble, .bt-ubody) {
+  border-color: #ff4ca6;
+  background: linear-gradient(180deg, #5a1a50, #3d0f38);
+  color: #ffd9ee;
+  box-shadow: inset 0 1px 0 rgba(255, 138, 212, 0.16);
+}
+
+html body[data-ds-dark-theme] :is(.bt-ububble .md_markdown a, .bt-ubody a) {
+  color: #ffb3dc;
+}
+
+html body .bt-to-bottom {
+  border: 1px solid var(--zz-line);
+  border-radius: calc(3px * var(--bt-r, 1));
+  background: var(--zz-paper);
+  color: var(--zz-strip-ink);
+  box-shadow: 0 2px 8px rgba(90, 14, 72, 0.18);
+}
+
+/* ----------------------------------------------------------------- composer ---- */
+html body [data-bt-composer],
+html body .dsb-classic-chat [data-bt-composer] {
+  border: 1px solid var(--zz-line-strong) !important;
+  border-radius: calc(3px * var(--bt-r, 1)) !important;
+  background: var(--zz-paper) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: inset 0 1px 2px rgba(122, 18, 96, 0.07) !important;
+}
+
+html body [data-bt-composer]:hover,
+html body [data-bt-composer]:focus-within,
+html body .dsb-classic-chat [data-bt-composer]:hover,
+html body .dsb-classic-chat [data-bt-composer]:focus-within {
+  border-color: var(--zz-frame-deep) !important;
+  box-shadow: inset 0 1px 2px rgba(122, 18, 96, 0.07), 0 0 0 2px rgba(255, 76, 166, 0.28) !important;
+}
+
+html body [data-bt-composer] textarea {
+  color: var(--bt-ink);
+}
+
+html body [data-bt-composer] textarea::placeholder {
+  color: var(--zz-muted);
+}
+
+html body .dsb-send {
+  border: 1px solid var(--zz-frame-deep);
+  border-radius: calc(3px * var(--bt-r, 1));
+  background: linear-gradient(180deg, #ff4ca6 0%, #bd116b 52%, #e02482 100%);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+html body .dsb-send:hover:not(:disabled) {
+  background: linear-gradient(180deg, #ff6db5 0%, #cf1a78 52%, #ef3a92 100%);
+}
+
+html body .dsb-stop {
+  border: 1px solid var(--zz-frame-deep);
+  border-radius: calc(3px * var(--bt-r, 1));
+  background: var(--zz-strip-bg);
+  color: var(--zz-strip-ink);
+}
+
+html body .dsb-continue-btn {
+  border: 1px solid var(--zz-frame-deep);
+  border-radius: calc(3px * var(--bt-r, 1));
+  background: var(--zz-strip-bg);
+  color: var(--zz-strip-ink);
+}
+
+/* ------------------------------------------------------ read-only track strip ---- */
+/* A gold strip under the Bot list, like the old QQ info bar. It is a flex item of
+   `.bt-side`, so it never floats over the transcript, the drag band or the footer.
+   The words are decoration: nothing plays, and nothing from the user's music is read. */
+html body .bt-leftcol:not([data-left=rail]) > .bt-side:not(.bt-rail) > .bt-leftcol-foot:not(.bt-leftcol-foot-rail) {
+  flex-wrap: wrap;
+  row-gap: 7px;
+}
+
+html body .bt-leftcol:not([data-left=rail]) > .bt-side:not(.bt-rail) > .bt-leftcol-foot:not(.bt-leftcol-foot-rail)::before {
+  content: "♫ 许嵩 - 玫瑰花的葬礼.mp3\A✦ 妳的頭像灰了，莪還在等妳上線ヤ";
+  flex: 1 0 100%;
+  order: -1;
+  margin: 0;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--zz-gold-line);
+  border-radius: calc(2px * var(--bt-r, 1));
+  background: var(--zz-gold-bg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  color: var(--zz-gold-ink);
+  font-size: 11px;
+  line-height: 15px;
+  white-space: pre-line;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------- menus, cards, dialogs ---- */
+html body .bt-menu,
+html body .dsb-menu {
+  border: 1px solid var(--zz-line-strong);
+  border-radius: calc(4px * var(--bt-r, 1));
+  background: var(--zz-paper);
+  box-shadow: var(--bt-glass-shadow);
+}
+
+html body .bt-menu button:hover,
+html body .bt-menu-item:hover {
+  background: var(--bt-hover);
+}
+
+html body .bt-q {
+  border: 1px solid var(--zz-line);
+  border-radius: calc(6px * var(--bt-r, 1));
+  background: var(--zz-paper);
+  box-shadow: var(--bt-card-shadow);
+}
+
+html body .bt-settings {
+  border: 1px solid var(--zz-line);
+  border-radius: calc(8px * var(--bt-r, 1));
+  background: var(--bt-main);
+}
+
+html body .dsb-lightbox {
+  background: rgba(20, 6, 16, 0.88);
+}
+
+html body .dsb-lightbox-img {
+  border: 2px solid var(--zz-line-strong);
+  border-radius: calc(3px * var(--bt-r, 1));
+}
+
+html body .bt-dialog {
+  border-color: var(--zz-line);
+  border-radius: calc(8px * var(--bt-r, 1));
+}
+
+/* Focus stays visible everywhere; only its colour follows the theme. */
+html body :is(.bt-row, .bt-tile, .bt-menu button, .bt-q-submit, .bt-q-btn):focus-visible {
+  outline-color: var(--zz-line-strong);
+}

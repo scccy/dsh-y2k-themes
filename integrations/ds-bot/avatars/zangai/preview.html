@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>葬爱粉 · 主题头像 · 预览</title>
+<style>
+  :root { color-scheme: dark }
+  body { margin: 0; padding: 32px; background: #130c18; color: #efe2f5;
+         font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif }
+  h1 { font-size: 20px; margin: 0 0 4px; color: #ffd6ef }
+  p.lead { margin: 0 0 24px; color: #b393bd }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px }
+  .cell { margin: 0; background: #180f1f; border: 1px solid #6b2654; border-radius: 10px; padding: 12px }
+  .row { display: flex; gap: 14px; align-items: flex-start }
+  .big { border-radius: 6px; image-rendering: pixelated }
+  .stack { display: grid; grid-template-columns: auto auto; gap: 4px 8px; align-items: center; padding-top: 4px }
+  .tag { color: #b393bd; font-size: 11px; letter-spacing: .04em }
+  .stack img { image-rendering: auto; border-radius: 3px; display: block }
+  figcaption { display: flex; flex-direction: column; gap: 2px; padding-top: 10px }
+  figcaption span { color: #b393bd; font-size: 12px }
+  figcaption em { color: #d9c2e6; font-size: 12px; font-style: normal }
+  figcaption code { color: #8f6f9e; font-size: 11px }
+  footer { margin-top: 32px; color: #8f6f9e; font-size: 12px }
+</style>
+<h1>葬爱粉 · 主题头像</h1>
+<p class="lead">3 张 320×320 索引色 PNG，纯色块手绘；右侧是 36px / 24px 的实际观感。全部原创，可离线内联，不含第三方素材。</p>
+<div class="grid">
+    <figure class="cell">
+      <div class="row">
+        <img src="chief.png" width="160" height="160" alt="葬爱至尊" class="big">
+        <div class="stack">
+          <span class="tag">36px</span><img src="thumb/chief-36.png" width="36" height="36" alt="葬爱至尊 chief-36.png">
+          <span class="tag">24px</span><img src="thumb/chief-24.png" width="24" height="24" alt="葬爱至尊 chief-24.png">
+        </div>
+      </div>
+      <figcaption><b>葬爱至尊</b> <span>Zangai Chief</span>
+        <em>主 Bot：粉长直发、斜刘海遮一眼、金星星发卡</em>
+        <code>chief.png</code></figcaption>
+    </figure>
+    <figure class="cell">
+      <div class="row">
+        <img src="bot.png" width="160" height="160" alt="葬爱冰瞳" class="big">
+        <div class="stack">
+          <span class="tag">36px</span><img src="thumb/bot-36.png" width="36" height="36" alt="葬爱冰瞳 bot-36.png">
+          <span class="tag">24px</span><img src="thumb/bot-24.png" width="24" height="24" alt="葬爱冰瞳 bot-24.png">
+        </div>
+      </div>
+      <figcaption><b>葬爱冰瞳</b> <span>Zangai Ice</span>
+        <em>其他 Bot：冰蓝短发、反向斜刘海、紫星发饰与星痕</em>
+        <code>bot.png</code></figcaption>
+    </figure>
+    <figure class="cell">
+      <div class="row">
+        <img src="group.png" width="160" height="160" alt="葬爱聊天群" class="big">
+        <div class="stack">
+          <span class="tag">36px</span><img src="thumb/group-36.png" width="36" height="36" alt="葬爱聊天群 group-36.png">
+          <span class="tag">24px</span><img src="thumb/group-24.png" width="24" height="24" alt="葬爱聊天群 group-24.png">
+        </div>
+      </div>
+      <figcaption><b>葬爱聊天群</b> <span>Zangai Room</span>
+        <em>群聊：双气泡叠放，前粉后紫，气泡里一颗星</em>
+        <code>group.png</code></figcaption>
+    </figure>
+</div>
+<footer>素材以 CC0-1.0 释出，与仓库代码的 MIT 并存。由 <code>generate.mjs</code> 生成、<code>verify.mjs</code> 校验，不含外链。</footer>
+</html>
