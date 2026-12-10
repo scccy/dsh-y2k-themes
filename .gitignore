@@ -3,3 +3,10 @@
 node_modules/
 screenshots/
 *.log
+
+# 上游 DS Bot 检出：avatars/theme/complete-edition 的脚本默认在这里找源码，
+# 也可以用 DS_BOT_REPO 指到别处。体积太大，不进仓库。
+/DS-Bot/
+
+# AgentTeams 运行态
+/.agent-teams/
