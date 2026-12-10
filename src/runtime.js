@@ -13,7 +13,8 @@ function lsSet(k, v) {
 }
 
 function createStore() {
-  let enabled = lsGet(K_ENABLED) !== '0';
+  // Local install: keep the existing appearance until the user opts in.
+  let enabled = lsGet(K_ENABLED) === '1';
   const savedT = lsGet(K_THEME);
   let themeId = savedT && THEMES[savedT] ? savedT : 'qq2006-classic';
   let nick = (lsGet(K_NICK) || '').trim() || '涐';
@@ -355,9 +356,6 @@ function syncSwitcher(store, themeSvc, theme, mode) {
       e.stopPropagation();
       panel.classList.toggle('open');
     });
-    document.addEventListener('click', (e) => {
-      if (!sw.contains(e.target)) panel.classList.remove('open');
-    });
     sw.querySelectorAll('.y2k-sw-mode button').forEach((mb) => {
       mb.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -395,7 +393,7 @@ function syncSwitcher(store, themeSvc, theme, mode) {
   const dot = sw.querySelector('#y2k-dsh-sw-btn .y2k-dot');
   if (dot) dot.style.background = theme.swatch;
   const lbl = sw.querySelector('#y2k-dsh-sw-btn .y2k-sw-label');
-  if (lbl) lbl.textContent = theme.label;
+  if (lbl && lbl.textContent !== theme.label) lbl.textContent = theme.label;
   sw.querySelectorAll('.y2k-sw-mode button').forEach((mb) => {
     mb.classList.toggle('active', mb.getAttribute('data-mode') === mode);
   });
@@ -415,7 +413,7 @@ function SettingsSection({ store }) {
     React.createElement('div', { className: 'y2k-set-head' },
       React.createElement('div', null,
         React.createElement('div', { className: 'y2k-set-title' }, 'Y2K 怀旧皮肤（2006–2010 QQ）'),
-        React.createElement('div', { className: 'y2k-set-sub' }, '9 套经典皮肤，自动跟随上方「浅色 / 深色 / 跟随系统」切换。'),
+        React.createElement('div', { className: 'y2k-set-sub' }, '点选卡片即可启用。9 套皮肤跟随上方「外观」的浅色或深色。'),
       ),
       React.createElement('button', {
         type: 'button',
@@ -432,6 +430,7 @@ function SettingsSection({ store }) {
           type: 'button',
           className: 'y2k-set-card',
           'data-active': String(snap.enabled && snap.themeId === tid),
+          'aria-pressed': snap.enabled && snap.themeId === tid,
           onClick: () => store.setTheme(tid),
         },
           React.createElement('span', { className: 'y2k-set-mini' },
@@ -572,9 +571,15 @@ export function apply(ctx) {
     const sw = document.getElementById('y2k-dsh-switcher');
     if (sw) positionSwitcher(sw);
   };
-  window.addEventListener('resize', onResize);
+
+  const onClickOutsideSwitcher = (event) => {
+    const sw = document.getElementById('y2k-dsh-switcher');
+    if (sw && !sw.contains(event.target)) sw.querySelector('#y2k-dsh-sw-panel')?.classList.remove('open');
+  };
 
   ctx.effect(() => {
+    window.addEventListener('resize', onResize);
+    document.addEventListener('click', onClickOutsideSwitcher);
     const stopStore = store.subscribe(syncAll);
     const stopTheme = typeof ctx.on === 'function' ? ctx.on('theme/change', () => scheduleDom()) : null;
     return () => {
@@ -583,6 +588,7 @@ export function apply(ctx) {
       mo.disconnect();
       if (ro) ro.disconnect();
       window.removeEventListener('resize', onResize);
+      document.removeEventListener('click', onClickOutsideSwitcher);
       if (rafId) cancelAnimationFrame(rafId);
       if (overrideDispose) {
         try { overrideDispose(); } catch {}
