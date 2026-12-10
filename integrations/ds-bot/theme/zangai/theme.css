@@ -237,17 +237,98 @@ html body .bt-leftcol .bt-tile-name {
   font-weight: 600;
 }
 
-html body .bt-leftcol .bt-sec-head {
+html body .bt-leftcol .bt-brand {
+  color: var(--zz-strip-ink);
+}
+
+/* ------------------------------------------------------------ sidebar folders ---- */
+/* Manual folders get the paper treatment on stock DS Bot; automatic folders use
+   native type attributes, not translated names or avatars. The app owns all folds. */
+html body .bt-leftcol > .bt-side .bt-list :where(.bt-sec, .bt-rail-sec[data-sec-type]) {
+  --zz-fold-strip: linear-gradient(180deg, var(--zz-paper), var(--bt-hover));
+  --zz-fold-hover: linear-gradient(180deg, var(--zz-paper), var(--bt-active));
+  --zz-fold-edge: var(--zz-line);
+  --zz-fold-ink: var(--zz-strip-ink);
+}
+
+html body .bt-leftcol > .bt-side .bt-list [data-sec-type="direct"] {
+  --zz-fold-strip: var(--zz-strip-bg);
+  --zz-fold-edge: var(--zz-line-strong);
+}
+
+html body .bt-leftcol > .bt-side .bt-list [data-sec-type="room"] {
+  --zz-fold-strip: linear-gradient(180deg, color-mix(in srgb, var(--zz-gold-bg) 68%, var(--zz-paper)), var(--zz-gold-bg));
+  --zz-fold-hover: linear-gradient(180deg, var(--zz-gold-bg), color-mix(in srgb, var(--zz-gold-bg) 90%, var(--zz-gold-line)));
+  --zz-fold-edge: var(--zz-gold-line);
+  --zz-fold-ink: var(--zz-gold-ink);
+}
+
+html body .bt-leftcol > .bt-side .bt-list :is(.bt-sec .bt-sec-head, .bt-rail-sec[data-sec-type] .bt-rail-folder) {
+  border-radius: calc(3px * var(--bt-r, 1));
+  background: var(--zz-fold-strip);
+  color: var(--zz-fold-ink);
+  box-shadow: inset 0 0 0 1px var(--zz-fold-edge), inset 0 2px var(--zz-ring-in);
+}
+
+html body .bt-leftcol > .bt-side .bt-list :is(.bt-sec-head:hover, .bt-sec-head-wrap:hover .bt-sec-head, .bt-rail-sec[data-sec-type] .bt-rail-folder:hover) {
+  background: var(--zz-fold-hover);
+}
+
+html body .bt-leftcol > .bt-side .bt-list .bt-sec .bt-sec-chev {
+  color: var(--zz-fold-ink);
+}
+
+html body .bt-leftcol > .bt-side .bt-list .bt-sec .bt-sec-title {
+  font-weight: 700;
+}
+
+html body .bt-leftcol > .bt-side .bt-list :is(.bt-sec, .bt-rail-sec[data-sec-type]) .bt-sec-count {
+  color: var(--zz-fold-ink);
+  font-weight: 600;
+}
+
+/* Separate native working/unread/alert colors from the strip without repainting them. */
+html body .bt-leftcol > .bt-side .bt-list :is(.bt-sec, .bt-rail-sec[data-sec-type]) .bt-sec-status {
+  outline: 1px solid var(--zz-fold-ink);
+  outline-offset: 1px;
+}
+
+html body .bt-leftcol > .bt-side .bt-list > button[data-bt-list-mode-toggle] {
   border-radius: calc(3px * var(--bt-r, 1));
   color: var(--zz-strip-ink);
 }
 
-html body .bt-leftcol .bt-sec-head-wrap:hover .bt-sec-head {
+html body .bt-leftcol > .bt-side .bt-list > button[data-bt-list-mode-toggle][aria-pressed="false"]:hover:not(:disabled) {
   background: var(--bt-hover);
 }
 
-html body .bt-leftcol .bt-brand {
-  color: var(--zz-strip-ink);
+html body .bt-leftcol > .bt-side .bt-list > button[data-bt-list-mode-toggle][aria-pressed="true"] {
+  background: var(--zz-gold-bg);
+  color: var(--zz-gold-ink);
+  box-shadow: inset 0 0 0 1px var(--zz-gold-line), inset 0 -2px var(--zz-gold-line);
+}
+
+html body .bt-leftcol > .bt-side .bt-list :is(
+  .bt-sec .bt-sec-head,
+  .bt-rail-sec[data-sec-type] .bt-rail-folder,
+  button[data-bt-list-mode-toggle]
+):focus-visible {
+  outline: 2px solid var(--zz-fold-ink, var(--zz-strip-ink));
+  outline-offset: -3px;
+}
+
+@media (forced-colors: active) {
+  html body .bt-leftcol > .bt-side .bt-list > button[data-bt-list-mode-toggle][aria-pressed="true"]:not(:focus-visible) {
+    outline: 3px double ButtonText;
+    outline-offset: -3px;
+  }
+  html body .bt-leftcol > .bt-side .bt-list :is(
+    .bt-sec .bt-sec-head,
+    .bt-rail-sec[data-sec-type] .bt-rail-folder,
+    button[data-bt-list-mode-toggle]
+  ):focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 /* -------------------------------------------------------------- avatar frames ---- */
@@ -280,6 +361,39 @@ html body .bt-leftcol .bt-agent-ava,
 html body .dsb-side .bt-agent-ava {
   border-radius: 50%;
   box-shadow: 0 0 0 2px var(--zz-line), 0 0 0 3px var(--zz-ring-in);
+}
+
+/* Unread replies: use the host's ordinary unread marks, not the approval/wait marks.
+   The wide Main Bot card has no unread dot; its avatar exposes the replied state. */
+html body .bt-leftcol :is(
+  .bt-row:is([data-bot-id], [data-room-id]):has(> :is(.bt-unread:not(.bt-unread-wait), .bt-dot:not(.bt-dot-wait))),
+  .bt-tile[data-bot-id]:has(> .bt-mark > .bt-mark[data-state=replied]):not(:has(> .bt-dot-wait))
+):not([aria-current=page]) {
+  & > :is(.bt-mark, .bt-cluster) {
+    outline: 2px solid var(--zz-unread-edge, var(--zz-line-strong));
+    outline-offset: 2px;
+  }
+
+  /* Fade the avatar without moving the row or dimming the Main Bot star. */
+  & > :is(.bt-mark:not(:has(> .bt-mark)), .bt-cluster),
+  & > .bt-mark > .bt-mark {
+    animation: var(--zz-unread-animation, none);
+  }
+}
+
+html body .bt-leftcol .bt-row[data-room-id] {
+  --zz-unread-edge: var(--zz-gold-line);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-bt-effects=off], [data-bt-effects=reduced]) body:not([data-bt-motion=quiet], [data-bt-effects=off], [data-bt-effects=reduced]) {
+    --zz-unread-animation: zz-avatar-unread 1.2s ease-in-out 4;
+  }
+}
+
+@keyframes zz-avatar-unread {
+  0%, 100% { opacity: 1; }
+  36%, 54% { opacity: 0.36; }
 }
 
 /* ------------------------------------------------- default avatars (t4 PNGs) ---- */
