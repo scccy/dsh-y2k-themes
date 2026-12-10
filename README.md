@@ -39,6 +39,8 @@ git clone https://github.com/scccy/dsh-y2k-themes.git
 dsh plugin --profile desktop add link:"$(pwd)/dsh-y2k-themes"
 ```
 
+皮肤默认不开启：装好后到 **设置 → 通用 → Y2K 怀旧皮肤** 选一套，或用界面右上角的换肤胶囊随时切换。
+
 ### 2. （可选）本机拉取经典 QQ2008 头像与等级图标
 
 ```bash
