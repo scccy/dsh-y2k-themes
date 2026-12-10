@@ -15,25 +15,28 @@
 - **双入口即时切换**：界面右上角换肤胶囊，以及原生 **设置 → 通用 → Y2K 怀旧皮肤**（支持 3×3 预览卡、实时改昵称与一键转火星文）。
 - **零依赖 & 版权安全**：仓库内不含任何腾讯原版位图（自带原创像素 SVG 兜底头像，开箱即用）；运行 `npm run hydrate` 可在本机从锁定 commit 下载并逐个校验 SHA-256 的经典 QQ2008 头像与图标素材，宿主插件自动通过本机回环路由加载。
 
-## DS Bot 独立桌面端
+## 相关项目
 
-**葬爱粉**（黑粉斜纹、主 Bot 资料卡、原创 Bot 与群头像）和 **QQ 2006**（经典蓝）提供独立的窗口主题，浅深双色均在 DS Bot 0.4.9 上验证过。它们不使用下方的 `dsh plugin` 安装命令。
+本仓库只做 **DeepSeek Harness 的窗口皮肤**。DS Bot 的皮肤与头像插件已经各自独立成仓库，装法互不相干：
 
-- 从 GitHub 仓库右侧的 **Releases** 下载 `ds-bot-zangai.zip` 或 `ds-bot-qq2006.zip`，解压后把对应的 `zangai` 或 `qq2006` 文件夹放进 **设置 → 插件 → 引擎插件 → 窗口界面插件 → 打开文件夹** 打开的目录。
-- 回到 **窗口界面插件** 点 **刷新**，再到 **设置 → 外观 → 主题** 选择。无需安装 Node 或重启 DS Bot。
-- 已设置的 Bot、群头像不会被覆盖。主题公开包只含原创素材；想用自己的图片做主题默认头像，请用[本地构建工具](integrations/ds-bot/tools/README.md)。更多安装与卸载步骤见 [DS Bot 主题指南](integrations/ds-bot/theme/README.md)。
-- 想要**开箱即用**：用[完整版构建脚本](integrations/ds-bot/complete-edition/README.md)一条命令从上游固定 commit 构建客户端——默认就是葬爱粉皮肤、侧栏默认按「私聊 / 群聊」分组、未读头像会闪烁，自动更新默认关闭以免被官方版覆盖。只想要分组、不想重建客户端时，用 [sidebar-types 源码补丁](integrations/ds-bot/sidebar-types/README.md)。
-- 可另行构建[「随机头像」插件](integrations/ds-bot/random-avatars/README.md)：用原来的「＋」新建时保存随机头像、把名称留空的新 Bot 命名为 `★葬爱....  ヤ`、给留空的新 Bot 标签补一条原创非主流签名，并在插件首次启用时把图池导入原生头像库。它通过「已安装插件」添加，不在窗口主题目录里。
+| 项目 | 内容 | 怎么装 |
+| --- | --- | --- |
+| [ds-bot-y2k-themes](https://github.com/scccy/ds-bot-y2k-themes) | DS Bot 窗口主题（葬爱粉 / QQ2006）、原创 Bot 与群头像素材、完整版一键构建、侧栏按「私聊 / 群聊」分组 | 主题 zip 放进窗口界面插件目录，或用完整版脚本 |
+| [ds-bot-random-avatars](https://github.com/scccy/ds-bot-random-avatars) | DS Bot 引擎插件：新建 Bot 随机头像、名称留空填 `★葬爱....  ヤ`、标签留空补一条原创签名 | 设置 → 插件 → 引擎插件 → 已安装插件 → 添加插件 → 填绝对路径 |
+| [hellokaton/y2k-agent-themes](https://github.com/hellokaton/y2k-agent-themes) | 同系列其他终端皮肤（T3 Code、Codex Desktop） | 见该仓库 |
 
 ## 安装到 DeepSeek Harness
 
 ### 1. 安装插件到 DeepSeek Harness
 
 ```bash
-# 从 GitHub 直接克隆并链接安装（支持 Desktop 与 Web UI）
-git clone https://github.com/hellokaton/dsh-y2k-themes.git
+# 直接从 GitHub 安装（支持 Desktop 与 Web UI）；装到哪个 profile 就把 --profile 换成哪个
+dsh plugin --profile desktop add github:scccy/dsh-y2k-themes
+dsh plugin --profile web add github:scccy/dsh-y2k-themes
+
+# 想改代码或跑构建时，改用 clone + link
+git clone https://github.com/scccy/dsh-y2k-themes.git
 dsh plugin --profile desktop add link:"$(pwd)/dsh-y2k-themes"
-dsh plugin --profile web add link:"$(pwd)/dsh-y2k-themes"
 ```
 
 ### 2. （可选）本机拉取经典 QQ2008 头像与等级图标

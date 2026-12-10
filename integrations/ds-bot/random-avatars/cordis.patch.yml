@@ -1,4 +1,0 @@
-- insert:
-    - id: y2k-random-avatars
-      name: '@scccy/ds-bot-random-avatars'
-      config: {}
