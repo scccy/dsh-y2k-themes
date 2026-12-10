@@ -1,6 +1,6 @@
 # 随机头像 · Random avatars for DS Bot
 
-独立于皮肤的本机插件。开启后，从原来的「＋」新建普通 Bot 或群聊即可；不另加一个创建入口。插件第一次看见这类新对象时，如果没有图片，会从本地图池选一张，保存为真正的头像，不是 CSS 装饰。照片在重启、换主题或卸载插件后仍保留。
+独立于皮肤的本机插件。开启后，从原来的「＋」新建普通 Bot 或群聊即可；不另加一个创建入口。插件第一次看见这类新对象时，如果没有图片，会从本地图池选一张，保存为真正的头像，不是 CSS 装饰。名称留空的新建普通 Bot 会拿到 `★葬爱....  ヤ` 这个固定格式的名字。照片和名字在重启、换主题或卸载插件后仍保留。
 
 | 套装 | 新群聊 | 新建普通 Bot | 首次启用导入头像库 |
 | --- | --- | --- | --- |
@@ -28,12 +28,21 @@
 
 标签在 DS Bot 中也作为模型的角色说明，因此内置短签只写意象，不包含角色指令。如果标签要表达实际分工，创建时直接填写即可。
 
+## 新 Bot 的葬爱名称
+
+新建普通 Bot 时「名称」留空，DS Bot 会先给一个占位名（中文界面是 `新 Bot`，重名时是 `新 Bot 2`）。插件看到这个占位名，就换成固定格式：
+
+- 默认 `★葬爱....  ヤ`，`★葬爱....` 和 `ヤ` 之间留给名字，空着就保留两个空格。
+- 同一次里有两个以上留空的 Bot 时，第二个起把序号放进中间：`★葬爱.... 2 ヤ`、`★葬爱.... 3 ヤ`。框架保持完整，群聊里互称不会撞名。
+
+之后在 Bot 设置里把中间改成具体的分工，就是 `★葬爱.... 数据规划执行者 ヤ`。这条只在新建时执行一次：创建时自己填了名字的 Bot 不动；之后的改名也不会被改写、被补回框架或被清空；群聊、Main Bot、本地 Agent Bot 和私有 Bot 都不改名字。
+
 ## 行为与边界
 
 - 不回填旧对象，不给 Main Bot、本地 Agent Bot 或私有 Bot 自动换图；新建时给定的照片以及后来上传的照片都不会被插件替换。你手动移除照片后也不会重抽。
 - **手选图片优先**。DS Bot 0.4.9 不区分新建时的默认内置角色形象和手选的内置角色形象。两者没附带照片时都可能显示随机图，原有形状和颜色字段仍保留。想用指定效果，可上传一张图，或新建后在头像编辑器移除图片。
-- 这个版本没有公开的创建前事件。插件用 0.4.9 的宿主保存通知，在创建写入之后再补一次图片；可能短暂出现默认头像或成员拼图。保存通知不区分创建入口，因此其他入口创建的符合条件的对象也可能分到同样的随机图。
-- 只在拥有团队写锁且应用可写时补图；退出、禁用、换队或遇到并发更换时取消待写入的头像。它不扫描网络、不读取聊天、不提交遥测，也不修改 DS Bot 或 DeepSeek Harness 程序文件。
+- 这个版本没有公开的创建前事件。插件用 0.4.9 的宿主保存通知，在创建写入之后再补一次图片和名字；可能短暂出现占位名字或默认头像。保存通知不区分创建入口，因此其他入口创建的符合条件的对象也可能分到同样的随机图；名字只认宿主那个占位名，别的入口不会改。
+- 只在拥有团队写锁且应用可写时补图、补名字；退出、禁用、换队或遇到并发更换（包括你正好在改这个名字）时取消待写入的那一项。它不扫描网络、不读取聊天、不提交遥测，也不修改 DS Bot 或 DeepSeek Harness 程序文件。
 - 这是通过 DS Bot 宿主插件加载的可信代码，不是声明式主题。仅支持 DS Bot **0.4.9**，未验证的新版本会拒绝挂载。
 
 ## 图库与分发
@@ -44,6 +53,6 @@
 
 ## English
 
-In DS Bot 0.4.9, open **Settings → Plugins → Engine plugins → Installed plugins → Add plugin**. Paste the absolute path of the extracted package directory and click Install. Keep that directory in place. With the bundle enabled, keep using the built-in New chat menu. The plugin saves a local picture to eligible new regular Bots and groups, and fills a new regular Bot's blank Label with an original decorative QQ-style signature. Existing or manually entered values are not backfilled or replaced. A stock avatar may be visible briefly.
+In DS Bot 0.4.9, open **Settings → Plugins → Engine plugins → Installed plugins → Add plugin**. Paste the absolute path of the extracted package directory and click Install. Keep that directory in place. With the bundle enabled, keep using the built-in New chat menu. The plugin saves a local picture to eligible new regular Bots and groups, fills a new regular Bot's blank Label with an original decorative QQ-style signature, and gives an unnamed new regular Bot the fixed name `★葬爱....  ヤ` — put the Bot's job between the frame and the closing mark. A second unnamed Bot in the same batch becomes `★葬爱.... 2 ヤ` so group mentions never collide. Existing or manually entered values are not backfilled or replaced, and a later rename is never rewritten. A stock avatar or placeholder name may be visible briefly.
 
 On first enable, the bundled pictures are imported into the native shared avatar library for manual selection. Duplicate images and old entries are preserved, and deleted library entries are not restored at restart. Local builds can use your own archived pictures for groups and Bots, with an additional classic QQ pool for Bots. Do not distribute local builds.

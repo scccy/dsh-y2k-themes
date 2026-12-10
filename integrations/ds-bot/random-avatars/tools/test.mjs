@@ -108,7 +108,7 @@ function checkBuild(mode, count) {
 
 test('public archive only includes allowlisted and byte-pinned original assets', () => {
   const first = build({ src: fixture, destination: builds })
-  const files = checkBuild('public', 64)
+  const files = checkBuild('public', 65)
   assert([...files.keys()].every(path => !path.includes('/assets/local') && !path.endsWith('.jpg')))
   const manifest = JSON.parse(files.get(`${root}/package.json`))
   assert(manifest.files.every(path => !path.startsWith('assets/local')))
@@ -130,7 +130,7 @@ test('private-fzl swaps the 50 room and Bot pool images without changing the pub
   assert.throws(() => build({ src: fixture, destination: builds, fzlDir: normalized }), /requires the classic QQ album/)
   const publicBefore = verifyBuild(variant('public'), 'public')
   const first = build({ src: fixture, destination: builds, album, fzlDir: normalized })
-  const files = checkBuild('private-fzl', 168)
+  const files = checkBuild('private-fzl', 169)
   const base = `${root}/assets/`
   const groups = JSON.parse(files.get(`${base}index.json`))
   assert.deepEqual(groups.images, Array.from({ length: 50 }, (_, i) => `pool/${name(i + 1, 'png')}`))
@@ -154,7 +154,7 @@ test('private-fzl swaps the 50 room and Bot pool images without changing the pub
 
 test('private archive adds every numbered JPEG with new pixels and no original metadata', () => {
   const first = build({ src: fixture, destination: builds, album })
-  const files = checkBuild('private', 168)
+  const files = checkBuild('private', 169)
   const base = `${root}/assets/`
   const localIndex = JSON.parse(files.get(`${base}local-index.json`))
   assert.deepEqual(localIndex, { version: 1, images: Array.from({ length: 103 }, (_, i) => `local/${name(i + 1, 'jpg')}`) })

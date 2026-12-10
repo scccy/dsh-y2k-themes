@@ -17,12 +17,12 @@ export function apply(ctx) {
       packageName,
       version,
       name: 'Random avatars',
-      description: 'Give new Bots and groups random pictures, fill empty new-Bot labels with retro signatures, and import pictures into the avatar library.',
+      description: 'Give new Bots and groups random pictures, name an unnamed new Bot ★葬爱....  ヤ, fill empty new-Bot labels with retro signatures, and import pictures into the avatar library.',
       category: 'other',
       execution: 'trusted-worker',
       capabilities: ['entry'],
       supportsPerBot: false,
-      locales: { zh: { name: '随机头像', description: '新建普通 Bot 或群聊时自动分配本地头像，给留空的新 Bot 标签填入复古短签，首次启用时还会将图片导入头像库。' } },
+      locales: { zh: { name: '随机头像', description: '新建普通 Bot 或群聊时自动分配本地头像，把留空名称的新 Bot 命名为 ★葬爱....  ヤ，给留空的标签填入复古短签，首次启用时还会将图片导入头像库。' } },
       async mount(host) {
         const { rt } = host
         let mounted = true

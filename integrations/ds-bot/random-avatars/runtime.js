@@ -1,4 +1,5 @@
 import { randomInt } from 'node:crypto'
+import { isHostDefaultName, zangaiNameFor } from './names.js'
 
 export const SUPPORTED_DS_BOT = '0.4.9'
 const tables = ['bots', 'rooms']
@@ -19,6 +20,9 @@ export function startAvatarAssignment(rt, loadPools, isEnabled = () => true, { n
   const pools = loadPools()
   const startedAt = now()
   const seen = { bots: new Set(), rooms: new Set() }
+  // Names already staged in this run: a write commits later, so the roster alone
+  // would hand the same frame to two Bots created in one batch.
+  const claimedNames = new Set()
   let adopted = 0
   let stopped = false
 
@@ -63,7 +67,7 @@ export function startAvatarAssignment(rt, loadPools, isEnabled = () => true, { n
       commit,
     }).catch(error => {
       if (error?.retryStage !== true && error?.code !== 'ELOCKLOST' && error?.code !== 'bot/read-only') {
-        rt.warn?.(`random avatars: could not save generated ${field === 'role' ? 'label' : 'avatar'}`)
+        rt.warn?.(`random avatars: could not save generated ${field === 'role' ? 'label' : field}`)
       }
     })
   }
@@ -83,6 +87,12 @@ export function startAvatarAssignment(rt, loadPools, isEnabled = () => true, { n
         }
         if (kind === 'bots' && emptyLabel(entry.role) && signatures.length > 0) {
           assign(kind, id, entry, 'role', signatures[choose(signatures.length)], lease)
+        }
+        if (kind === 'bots' && isHostDefaultName(entry.name)) {
+          const taken = Object.values(rt.state.bots).map(bot => bot.name).concat([...claimedNames])
+          const name = zangaiNameFor(taken)
+          claimedNames.add(name)
+          assign(kind, id, entry, 'name', name, lease)
         }
       }
     }

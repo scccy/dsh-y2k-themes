@@ -23,7 +23,7 @@
 - 回到 **窗口界面插件** 点 **刷新**，再到 **设置 → 外观 → 主题** 选择。无需安装 Node 或重启 DS Bot。
 - 已设置的 Bot、群头像不会被覆盖。主题公开包只含原创素材；想用自己的图片做主题默认头像，请用[本地构建工具](integrations/ds-bot/tools/README.md)。更多安装与卸载步骤见 [DS Bot 主题指南](integrations/ds-bot/theme/README.md)。
 - 想要**开箱即用**：用[完整版构建脚本](integrations/ds-bot/complete-edition/README.md)一条命令从上游固定 commit 构建客户端——默认就是葬爱粉皮肤、侧栏默认按「私聊 / 群聊」分组、未读头像会闪烁，自动更新默认关闭以免被官方版覆盖。只想要分组、不想重建客户端时，用 [sidebar-types 源码补丁](integrations/ds-bot/sidebar-types/README.md)。
-- 可另行构建[「随机头像」插件](integrations/ds-bot/random-avatars/README.md)：用原来的「＋」新建时保存随机头像、给留空的新 Bot 标签补一条原创非主流签名，并在插件首次启用时把图池导入原生头像库。它通过「已安装插件」添加，不在窗口主题目录里。
+- 可另行构建[「随机头像」插件](integrations/ds-bot/random-avatars/README.md)：用原来的「＋」新建时保存随机头像、把名称留空的新 Bot 命名为 `★葬爱....  ヤ`、给留空的新 Bot 标签补一条原创非主流签名，并在插件首次启用时把图池导入原生头像库。它通过「已安装插件」添加，不在窗口主题目录里。
 
 ## 安装到 DeepSeek Harness
 

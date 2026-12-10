@@ -11,7 +11,7 @@
     "./icon": "./icon.svg"
   },
   "files": [
-    "index.js", "runtime.js", "pool.js", "library.js", "signatures.js", "cordis.patch.yml", "icon.svg", "locale/*.json",
+    "index.js", "runtime.js", "pool.js", "library.js", "signatures.js", "names.js", "cordis.patch.yml", "icon.svg", "locale/*.json",
     "assets/LICENSE", "assets/index.json", "assets/pool/*.png"
   ],
   "engines": { "dsh": "0.2.2-rc.5" },

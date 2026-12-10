@@ -15,12 +15,12 @@ const buildRecord = '.build.json'
 const maxImageBytes = 119_982
 const jpegSize = 160
 export const fixed = Object.freeze([
-  'package.json', 'README.md', 'LICENSE', 'index.js', 'runtime.js', 'pool.js', 'library.js', 'signatures.js',
+  'package.json', 'README.md', 'LICENSE', 'index.js', 'runtime.js', 'pool.js', 'library.js', 'signatures.js', 'names.js',
   'cordis.patch.yml', 'icon.svg', 'locale/en.json', 'locale/zh.json',
   'assets/index.json', 'assets/LICENSE',
 ])
 const publicPatterns = [
-  'index.js', 'runtime.js', 'pool.js', 'library.js', 'signatures.js', 'cordis.patch.yml', 'icon.svg', 'locale/*.json',
+  'index.js', 'runtime.js', 'pool.js', 'library.js', 'signatures.js', 'names.js', 'cordis.patch.yml', 'icon.svg', 'locale/*.json',
   'assets/LICENSE', 'assets/index.json', 'assets/pool/*.png',
 ]
 const privatePatterns = ['assets/local-index.json', 'assets/local/*.jpg']
@@ -219,9 +219,9 @@ export function verifyBuild(path, mode, { allowLegacy = false } = {}) {
   const zipName = archiveName(mode)
   const tree = snapshot(path)
   // Earlier builds may be replaced only after validating their exact old file
-  // set, receipt and archive. New builds always need both runtime modules.
+  // set, receipt and archive. New builds always need every runtime module.
   if (allowLegacy) {
-    for (const module of ['library.js', 'signatures.js']) {
+    for (const module of ['library.js', 'signatures.js', 'names.js']) {
       const entry = `${root}/${module}`
       if (!tree.includes(entry)) fileNames = fileNames.filter(name => name !== entry)
     }
