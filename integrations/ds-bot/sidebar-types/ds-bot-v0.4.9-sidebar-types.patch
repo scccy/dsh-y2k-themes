@@ -1,5 +1,5 @@
 diff --git a/app/ui/src/app.js b/app/ui/src/app.js
-index e2a3b7dce..741f90436 100644
+index e2a3b7d..741f904 100644
 --- a/app/ui/src/app.js
 +++ b/app/ui/src/app.js
 @@ -36,6 +36,7 @@ import { createChunkLoader, createRetryableLazy } from './retryable-lazy.js'
@@ -53,7 +53,7 @@ index e2a3b7dce..741f90436 100644
        renderPluginRows,
 diff --git a/app/ui/src/sidebar-list-pref.js b/app/ui/src/sidebar-list-pref.js
 new file mode 100644
-index 000000000..bf9810903
+index 0000000..bf98109
 --- /dev/null
 +++ b/app/ui/src/sidebar-list-pref.js
 @@ -0,0 +1,23 @@
@@ -81,7 +81,7 @@ index 000000000..bf9810903
 +  } catch { /* The preference still works for this window if storage is unavailable. */ }
 +}
 diff --git a/ds-bot/client.js b/ds-bot/client.js
-index 5d08ef8c5..2cd333212 100644
+index 5d08ef8..3dfa214 100644
 --- a/ds-bot/client.js
 +++ b/ds-bot/client.js
 @@ -979,6 +979,8 @@ var init_zh = __esm({
@@ -298,45 +298,56 @@ index 5d08ef8c5..2cd333212 100644
    const listRef = (0, import_react58.useRef)(null);
    const roster = useRoster((value) => value);
    const markedUnread = useUi((value) => value.unread);
-@@ -62998,10 +63054,16 @@ function TeamSidebar(props) {
+@@ -62998,11 +63054,23 @@ function TeamSidebar(props) {
      [order, sectionSet]
    );
    const main = roster.byId[roster.mainBotId];
 -  const glideKey = (0, import_react58.useMemo)(
 -    () => `${sections.map((s) => `${s.id}:${s.collapsed ? 1 : 0}`).join(",")}|${order.map((entry) => `${entry.item.id}:${entry.item.sectionId ?? ""}`).join(",")}`,
 -    [sections, order]
--  );
 +  const typeMode = listView?.mode === "type";
 +  const typeFolds = listView?.folds;
-+  const typeSections = (0, import_react58.useMemo)(() => typeMode ? groupTeamEntriesByType(order, typeFolds) : null, [order, typeMode, typeFolds]);
++  const typeSections = (0, import_react58.useMemo)(
++    () => typeMode && roster.ready ? groupTeamEntriesByType(order, typeFolds) : null,
++    [order, roster.ready, typeMode, typeFolds]
+   );
 +  const glideKey = (0, import_react58.useMemo)(() => {
 +    if (typeSections) {
 +      const { groups, other } = typeSections;
-+      return `type|${groups.map((group) => `${group.type}:${group.collapsed ? 1 : 0}:${group.entries.map((entry) => entry.item.id).join(",")}`).join("|")}|${other.map((entry) => entry.item.id).join(",")}`;
++      return `type|${groups.map((group) => `${group.type}${wideContent ? "" : `:${group.collapsed ? 1 : 0}`}:${group.entries.map((entry) => entry.item.id).join(",")}`).join("|")}|${other.map((entry) => entry.item.id).join(",")}`;
 +    }
 +    return `${sections.map((s) => `${s.id}:${s.collapsed ? 1 : 0}`).join(",")}|${order.map((entry) => `${entry.item.id}:${entry.item.sectionId ?? ""}`).join(",")}`;
-+  }, [sections, order, typeSections]);
++  }, [sections, order, typeSections, wideContent]);
    useListGlide(listRef, wideContent, glideKey);
++  (0, import_react58.useEffect)(() => {
++    if (typeMode && renameSection) listView?.onModeChange("original");
++  }, [typeMode, renameSection, listView]);
    useLandOnMainBot(roster, useSessions, actions);
    useReportReady(roster.ready, roster);
-@@ -63462,6 +63524,16 @@ function TeamSidebar(props) {
+   const [dragId, setDragId] = (0, import_react58.useState)(null);
+@@ -63462,6 +63530,21 @@ function TeamSidebar(props) {
      (0, import_react58.createElement)(PluginsButton, { actions }),
      props.renderFooterActions?.(wideContent)
    );
 +  const listModeLabel = listView ? t("Group conversations by type") : "";
-+  const listModeToggle = listView ? (0, import_react58.createElement)("button", {
-+    type: "button",
-+    className: wideContent ? "bt-soft bt-soft-sm bt-with-icon" : "bt-round",
-+    "data-bt-list-mode-toggle": "",
-+    "aria-pressed": typeMode,
-+    "aria-label": listModeLabel,
-+    title: listModeLabel,
-+    onClick: () => listView.onModeChange(typeMode ? "original" : "type")
-+  }, (0, import_react58.createElement)(StackIcon), wideContent ? listModeLabel : null) : null;
++  const listModeToggle = listView && roster.ready ? (0, import_react58.createElement)(
++    "button",
++    {
++      type: "button",
++      className: wideContent ? "bt-soft bt-soft-sm bt-with-icon" : "bt-round",
++      "data-bt-list-mode-toggle": "",
++      "aria-pressed": typeMode,
++      "aria-label": listModeLabel,
++      title: listModeLabel,
++      onClick: () => listView.onModeChange(typeMode ? "original" : "type")
++    },
++    (0, import_react58.createElement)(StackIcon),
++    wideContent ? (0, import_react58.createElement)("span", { className: "bt-list-mode-label" }, listModeLabel) : null
++  ) : null;
    const content = (0, import_react58.createElement)(
      "div",
      { className: wideContent ? "bt-side" : "bt-side bt-rail", onKeyDown: typeToSearch },
-@@ -63484,25 +63556,43 @@ function TeamSidebar(props) {
+@@ -63484,25 +63567,43 @@ function TeamSidebar(props) {
        },
        props.renderPluginRows?.(wideContent),
        wideContent ? main ? (0, import_react58.createElement)(BotRow, { ...rowProps, bot: main, marked: markedUnread[main.id] === true }) : roster.ready ? null : bootFailed ? (0, import_react58.createElement)(BootFailed, { actions }) : (0, import_react58.createElement)("div", { className: "bt-hint" }, t("Setting up your Main Bot…")) : null,
@@ -399,13 +410,14 @@ index 5d08ef8c5..2cd333212 100644
      ),
      foot
    );
-@@ -64092,6 +64182,13 @@ var SIDEBAR_CSS = `
+@@ -64092,6 +64193,14 @@ var SIDEBAR_CSS = `
  .bt-sec-head-wrap:is(:hover,:focus-within) .bt-sec-count-hide{display:none}
  .bt-sec-tail{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex:none}
  .bt-sec-head-wrap:is(:hover,:focus-within) .bt-sec-tail{padding-right:44px}
 +.bt-sec[data-sec-type] .bt-sec-tail{padding-right:0}
 +.bt-sec[data-sec-type] .bt-sec-head>svg{flex:none}
-+.bt-list>[data-bt-list-mode-toggle]{align-self:center}
++.bt-list>[data-bt-list-mode-toggle]{align-self:center;max-width:100%;min-width:0}
++.bt-list-mode-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 +.bt-list>[data-bt-list-mode-toggle][aria-pressed=true]{background:var(--bt-active)}
 +.bt-rail-sec[data-sec-type] .bt-rail-folder{height:32px;gap:4px;border-radius:8px}
 +.bt-rail-sec[data-sec-type] .bt-rail-folder[aria-expanded=false]{background:var(--bt-hover)}
@@ -413,7 +425,7 @@ index 5d08ef8c5..2cd333212 100644
  .bt-sec-pile{display:inline-flex;align-items:center;animation:bt-sec-pile-in ${SPRING_POP.duration}ms ${SPRING_POP.easing}}
  @keyframes bt-sec-pile-in{from{opacity:0;transform:translateX(6px) scale(.82)}to{opacity:1;transform:none}}
  .bt-sec-pile-item{display:inline-flex;border-radius:50%;corner-shape:round;background:var(--bt-sidebar);box-shadow:0 0 0 1.5px var(--bt-sidebar)}
-@@ -65337,7 +65434,6 @@ function settingsPreferences(ctx) {
+@@ -65337,7 +65446,6 @@ function settingsPreferences(ctx) {
  }
  
  // src/client/shortcuts-model.js
@@ -421,7 +433,7 @@ index 5d08ef8c5..2cd333212 100644
  var STORAGE_KEY = "ds-bot.shortcuts.v1";
  function isMacPlatform() {
    if (typeof navigator === "undefined") return false;
-@@ -66021,22 +66117,21 @@ function resolveMouseShortcutEvent(event, {
+@@ -66021,22 +66129,21 @@ function resolveMouseShortcutEvent(event, {
  function matchMouseShortcutEvent(event, options = {}) {
    return resolveMouseShortcutEvent(event, options).id;
  }
@@ -456,7 +468,7 @@ index 5d08ef8c5..2cd333212 100644
      if (!entry.item.sectionId || !sectionSet.has(entry.item.sectionId)) {
        targets.push({ kind: entry.kind, id: entry.item.id, name: entry.item.name ?? "DSH Agent" });
 diff --git a/ds-bot/src/client/locales/de.js b/ds-bot/src/client/locales/de.js
-index 073af1e97..066487f72 100644
+index 073af1e..066487f 100644
 --- a/ds-bot/src/client/locales/de.js
 +++ b/ds-bot/src/client/locales/de.js
 @@ -1018,6 +1018,8 @@ export const DE = {
@@ -469,7 +481,7 @@ index 073af1e97..066487f72 100644
    Secrets: 'Geheimnisse',
    Appearance: 'Darstellung',
 diff --git a/ds-bot/src/client/locales/es.js b/ds-bot/src/client/locales/es.js
-index 6748cfefe..f7060b309 100644
+index 6748cfe..f7060b3 100644
 --- a/ds-bot/src/client/locales/es.js
 +++ b/ds-bot/src/client/locales/es.js
 @@ -1018,6 +1018,8 @@ export const ES = {
@@ -482,7 +494,7 @@ index 6748cfefe..f7060b309 100644
    Secrets: 'Secretos',
    Appearance: 'Apariencia',
 diff --git a/ds-bot/src/client/locales/fr.js b/ds-bot/src/client/locales/fr.js
-index 4f14b9310..458b1974b 100644
+index 4f14b93..458b197 100644
 --- a/ds-bot/src/client/locales/fr.js
 +++ b/ds-bot/src/client/locales/fr.js
 @@ -1023,6 +1023,8 @@ export const FR = {
@@ -495,7 +507,7 @@ index 4f14b9310..458b1974b 100644
    "Secrets": "Secrets",
    "Appearance": "Apparence",
 diff --git a/ds-bot/src/client/locales/ja.js b/ds-bot/src/client/locales/ja.js
-index fe952feae..a8d5e5076 100644
+index fe952fe..a8d5e50 100644
 --- a/ds-bot/src/client/locales/ja.js
 +++ b/ds-bot/src/client/locales/ja.js
 @@ -1023,6 +1023,8 @@ export const JA = {
@@ -508,7 +520,7 @@ index fe952feae..a8d5e5076 100644
    "Secrets": "シークレット",
    "Appearance": "外観",
 diff --git a/ds-bot/src/client/locales/ko.js b/ds-bot/src/client/locales/ko.js
-index 8a3a445f4..cabcb0694 100644
+index 8a3a445..cabcb06 100644
 --- a/ds-bot/src/client/locales/ko.js
 +++ b/ds-bot/src/client/locales/ko.js
 @@ -1018,6 +1018,8 @@ export const KO = {
@@ -521,7 +533,7 @@ index 8a3a445f4..cabcb0694 100644
    Secrets: '시크릿',
    Appearance: '모양',
 diff --git a/ds-bot/src/client/locales/zh.js b/ds-bot/src/client/locales/zh.js
-index 44f35c54c..c5a9389e7 100644
+index 44f35c5..c5a9389 100644
 --- a/ds-bot/src/client/locales/zh.js
 +++ b/ds-bot/src/client/locales/zh.js
 @@ -907,6 +907,8 @@ export const ZH = {
@@ -534,7 +546,7 @@ index 44f35c54c..c5a9389e7 100644
    Secrets: '密钥',
    Appearance: '外观',
 diff --git a/ds-bot/src/client/shortcuts-model.js b/ds-bot/src/client/shortcuts-model.js
-index 008ffedc2..d4d5f3c24 100644
+index 008ffed..d4d5f3c 100644
 --- a/ds-bot/src/client/shortcuts-model.js
 +++ b/ds-bot/src/client/shortcuts-model.js
 @@ -1,7 +1,6 @@
@@ -591,7 +603,7 @@ index 008ffedc2..d4d5f3c24 100644
      if (!entry.item.sectionId || !sectionSet.has(entry.item.sectionId)) {
        targets.push({ kind: entry.kind, id: entry.item.id, name: entry.item.name ?? 'DSH Agent' })
 diff --git a/ds-bot/src/client/sidebar-order.js b/ds-bot/src/client/sidebar-order.js
-index 4e7d0eb53..6cdf21240 100644
+index 4e7d0eb..6cdf212 100644
 --- a/ds-bot/src/client/sidebar-order.js
 +++ b/ds-bot/src/client/sidebar-order.js
 @@ -1,5 +1,6 @@
@@ -624,7 +636,7 @@ index 4e7d0eb53..6cdf21240 100644
 +    || activeId === item.id || activeId === currentPart(item)
 +}
 diff --git a/ds-bot/src/client/sidebar.js b/ds-bot/src/client/sidebar.js
-index bf20fef3f..6ae1e2208 100644
+index bf20fef..f66b2db 100644
 --- a/ds-bot/src/client/sidebar.js
 +++ b/ds-bot/src/client/sidebar.js
 @@ -6,8 +6,8 @@ import { inkFill } from './inks.js'
@@ -766,7 +778,7 @@ index bf20fef3f..6ae1e2208 100644
    const listRef = useRef(null)
    const roster = useRoster(value => value)
    const markedUnread = useUi(value => value.unread)
-@@ -685,10 +705,16 @@ export function TeamSidebar(props) {
+@@ -685,11 +705,28 @@ export function TeamSidebar(props) {
      [order, sectionSet],
    )
    const main = roster.byId[roster.mainBotId]
@@ -776,31 +788,44 @@ index bf20fef3f..6ae1e2208 100644
 -  )
 +  const typeMode = listView?.mode === 'type'
 +  const typeFolds = listView?.folds
-+  const typeSections = useMemo(() => typeMode ? groupTeamEntriesByType(order, typeFolds) : null, [order, typeMode, typeFolds])
++  // A cold start renders the boot hint, not empty type sections: a persisted
++  // type view waits for the roster, like the Main tile does.
++  const typeSections = useMemo(() => typeMode && roster.ready ? groupTeamEntriesByType(order, typeFolds) : null,
++    [order, roster.ready, typeMode, typeFolds])
 +  const glideKey = useMemo(() => {
 +    if (typeSections) {
 +      const { groups, other } = typeSections
-+      return `type|${groups.map(group => `${group.type}:${group.collapsed ? 1 : 0}:${group.entries.map(entry => entry.item.id).join(',')}`).join('|')}|${other.map(entry => entry.item.id).join(',')}`
++      // Same rule as the folder list below: wide folds animate in CSS, so only the
++      // rail (which mounts and unmounts rows) tells the glide about them.
++      return `type|${groups.map(group => `${group.type}${wideContent ? '' : `:${group.collapsed ? 1 : 0}`}:${group.entries.map(entry => entry.item.id).join(',')}`).join('|')}|${other.map(entry => entry.item.id).join(',')}`
 +    }
 +    return `${sections.map(s => `${s.id}:${s.collapsed ? 1 : 0}`).join(',')}|${order.map(entry => `${entry.item.id}:${entry.item.sectionId ?? ''}`).join(',')}`
-+  }, [sections, order, typeSections])
++  }, [sections, order, typeSections, wideContent])
    useListGlide(listRef, wideContent, glideKey)
++  // Sections are not drawn in the type view, so a rename request — a new folder from
++  // the palette or a row menu, or a leftover one — would focus an input that is not
++  // mounted. Show the list it renames in instead.
++  useEffect(() => {
++    if (typeMode && renameSection) listView?.onModeChange('original')
++  }, [typeMode, renameSection, listView])
    useLandOnMainBot(roster, useSessions, actions)
    useReportReady(roster.ready, roster)
-@@ -1183,6 +1209,12 @@ export function TeamSidebar(props) {
+   const [dragId, setDragId] = useState(null)
+@@ -1183,6 +1220,13 @@ export function TeamSidebar(props) {
          h(AccountLauncher, { seat: false, roster, actions }),
          h(PluginsButton, { actions }),
          props.renderFooterActions?.(wideContent))
 +  const listModeLabel = listView ? t('Group conversations by type') : ''
-+  const listModeToggle = listView ? h('button', {
++  const listModeToggle = listView && roster.ready ? h('button', {
 +    type: 'button', className: wideContent ? 'bt-soft bt-soft-sm bt-with-icon' : 'bt-round',
 +    'data-bt-list-mode-toggle': '', 'aria-pressed': typeMode, 'aria-label': listModeLabel, title: listModeLabel,
 +    onClick: () => listView.onModeChange(typeMode ? 'original' : 'type'),
-+  }, h(StackIcon), wideContent ? listModeLabel : null) : null
++  }, h(StackIcon),
++    wideContent ? h('span', { className: 'bt-list-mode-label' }, listModeLabel) : null) : null
    const content = h('div', { className: wideContent ? 'bt-side' : 'bt-side bt-rail', onKeyDown: typeToSearch },
      top,
      wideContent && roster.readOnly ? h('div', { className: 'bt-hint bt-read-only', role: 'status' }, hostText(roster.readOnly)) : null,
-@@ -1193,27 +1225,37 @@ export function TeamSidebar(props) {
+@@ -1193,27 +1237,37 @@ export function TeamSidebar(props) {
      },
        props.renderPluginRows?.(wideContent),
        wideContent ? (main ? h(BotRow, { ...rowProps, bot: main, marked: markedUnread[main.id] === true }) : roster.ready ? null : bootFailed ? h(BootFailed, { actions }) : h('div', { className: 'bt-hint' }, t('Setting up your Main Bot…'))) : null,
@@ -859,13 +884,14 @@ index bf20fef3f..6ae1e2208 100644
      foot)
    const hideTitleToggle = props.hideTitleToggle === true
    return h(Fragment, null,
-@@ -1803,6 +1845,13 @@ export const SIDEBAR_CSS = `
+@@ -1803,6 +1857,14 @@ export const SIDEBAR_CSS = `
  .bt-sec-head-wrap:is(:hover,:focus-within) .bt-sec-count-hide{display:none}
  .bt-sec-tail{margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex:none}
  .bt-sec-head-wrap:is(:hover,:focus-within) .bt-sec-tail{padding-right:44px}
 +.bt-sec[data-sec-type] .bt-sec-tail{padding-right:0}
 +.bt-sec[data-sec-type] .bt-sec-head>svg{flex:none}
-+.bt-list>[data-bt-list-mode-toggle]{align-self:center}
++.bt-list>[data-bt-list-mode-toggle]{align-self:center;max-width:100%;min-width:0}
++.bt-list-mode-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 +.bt-list>[data-bt-list-mode-toggle][aria-pressed=true]{background:var(--bt-active)}
 +.bt-rail-sec[data-sec-type] .bt-rail-folder{height:32px;gap:4px;border-radius:8px}
 +.bt-rail-sec[data-sec-type] .bt-rail-folder[aria-expanded=false]{background:var(--bt-hover)}
