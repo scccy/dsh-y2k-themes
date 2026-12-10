@@ -29,14 +29,23 @@
 
 ### 1. 安装插件到 DeepSeek Harness
 
-```bash
-# 直接从 GitHub 安装（支持 Desktop 与 Web UI）；装到哪个 profile 就把 --profile 换成哪个
-dsh plugin --profile desktop add github:scccy/dsh-y2k-themes
-dsh plugin --profile web add github:scccy/dsh-y2k-themes
+**桌面端**：到设置里的「插件」页安装，在「包名或地址」里填：
 
-# 想改代码或跑构建时，改用 clone + link
+```
+github:scccy/dsh-y2k-themes
+```
+
+**DSH Web 或自己管理的 profile**：在终端里装，`desktop` profile 由桌面应用接管，命令行改不了它。
+
+```bash
+dsh plugin --profile web add github:scccy/dsh-y2k-themes
+```
+
+想改代码或跑构建时 clone 下来改用 link：
+
+```bash
 git clone https://github.com/scccy/dsh-y2k-themes.git
-dsh plugin --profile desktop add link:"$(pwd)/dsh-y2k-themes"
+dsh plugin --profile web add link:"$(pwd)/dsh-y2k-themes"
 ```
 
 皮肤默认不开启：装好后到 **设置 → 通用 → Y2K 怀旧皮肤** 选一套，或用界面右上角的换肤胶囊随时切换。
